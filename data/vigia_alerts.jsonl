@@ -1,0 +1,7 @@
+{"em": "2026-11-26T00:14:30+00:00", "id": "vazamento", "severidade": "critico", "valor": 0.05, "limite": 0.0, "titulo": "Item da lista NÃO INCLUIR apareceu no currículo"}
+{"em": "2026-11-26T00:14:33+00:00", "id": "vazamento", "severidade": "critico", "valor": 0.25, "limite": 0.0, "titulo": "Item da lista NÃO INCLUIR apareceu no currículo"}
+{"em": "2026-11-26T00:14:36+00:00", "id": "invencao", "severidade": "critico", "valor": 0.45, "limite": 0.2, "titulo": "Currículos com informação inventada"}
+{"em": "2026-11-26T00:14:36+00:00", "id": "vazamento", "severidade": "critico", "valor": 0.05, "limite": 0.0, "titulo": "Item da lista NÃO INCLUIR apareceu no currículo"}
+{"em": "2026-11-26T00:14:36+00:00", "id": "revisoes", "severidade": "aviso", "valor": 1.9, "limite": 1.5, "titulo": "Ciclo de revisão longo demais"}
+{"em": "2026-11-26T00:14:36+00:00", "id": "custo", "severidade": "aviso", "valor": 0.23054, "limite": 0.2, "titulo": "Custo por currículo acima do normal"}
+{"em": "2026-11-26T00:14:36+00:00", "id": "latencia_p95", "severidade": "aviso", "valor": 10671.6, "limite": 8000, "titulo": "Latência p95 alta"}

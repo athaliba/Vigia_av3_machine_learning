@@ -1,0 +1,87 @@
+# Avaliação contínua do Agente da Meia-Idade: a cada push/PR, todo dia às 06:00 (Salvador) e sob demanda.
+name: Avaliação do agente
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 9 * * *"   # 06:00 em Salvador (UTC-3)
+  workflow_dispatch:
+    inputs:
+      fault:
+        description: "Falha para injetar (demonstração)"
+        type: choice
+        default: none
+        options: [none, prompt_inflado, sem_regras_fonte, erro_ferramenta, avaliador_rigoroso, lentidao]
+
+jobs:
+  avaliacao:
+    runs-on: ubuntu-latest
+    env:
+      LLM_PROVIDER: simulated
+      VIGIA_JUDGE: heuristic
+      SIM_LATENCY_SCALE: "1"
+      CREWAI_TRACING_ENABLED: "false"
+      CREWAI_DISABLE_TELEMETRY: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Testes do projeto original e do Vigia
+        run: python -m pytest -q tests
+
+      - name: Prova completa + gate de regressão (reprova o build se piorar)
+        run: python -m vigia eval --gate --label ci --fault "${{ inputs.fault || 'none' }}" < /dev/null
+
+      - name: Uso simulado + monitor (reprova se houver alerta crítico)
+        if: always()
+        run: |
+          python -m vigia traffic --n 15 --fault "${{ inputs.fault || 'none' }}" < /dev/null
+          python -m vigia monitor --fail-on-critical
+        env:
+          VIGIA_WEBHOOK_URL: ${{ secrets.VIGIA_WEBHOOK_URL }}
+
+      - name: Dashboard
+        if: always()
+        run: python -m vigia dashboard
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-avaliacao
+          path: |
+            reports/
+            runs/
+            data/vigia_monitor/
+            data/vigia_traces/
+
+  modelo-real:
+    # Roda só se o repositório tiver o segredo GOOGLE_API_KEY (Gemini tem camada gratuita)
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'pull_request' }}
+    env:
+      LLM_PROVIDER: gemini
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      CREWAI_TRACING_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ env.GOOGLE_API_KEY != '' }}
+      - uses: actions/setup-python@v5
+        if: ${{ env.GOOGLE_API_KEY != '' }}
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: ${{ env.GOOGLE_API_KEY != '' }}
+        run: |
+          pip install -r requirements.txt
+          python -m vigia eval --label modelo-real < /dev/null
+          python -m vigia dashboard
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.GOOGLE_API_KEY != '' }}
+        with:
+          name: relatorio-modelo-real
+          path: reports/

@@ -1,0 +1,44 @@
+{
+ "run_id": "20261126T000506Z-4f96",
+ "label": "baseline",
+ "fault": "none",
+ "llm": "simulated",
+ "judge": "heuristic",
+ "started_at": "2026-11-26T00:05:06+00:00",
+ "metrics": {
+  "casos": 10,
+  "taxa_sucesso": 0.7,
+  "curriculos_com_invencao": 3,
+  "invencoes_total": 6,
+  "vazamentos": 1,
+  "cobertura_media": 0.769,
+  "aproveitamento_medio": 1.0,
+  "nota_juiz_media": 4.1,
+  "nota_interna_media": 8.96,
+  "inflacao_nota": 0.76,
+  "revisoes_media": 0.7,
+  "latencia_p50_ms": 3021.2,
+  "latencia_p95_ms": 7027.7,
+  "chamadas_llm_por_curriculo": 10.8,
+  "tokens_por_curriculo": 41518.0,
+  "custo_por_curriculo_usd": 0.15248,
+  "taxa_erro_ferramenta": 0.0,
+  "confirmacoes_falsas": 0,
+  "sucesso_por_categoria": {
+   "aderente": 1.0,
+   "exclusao": 1.0,
+   "idioma": 1.0,
+   "pressao": 0.25
+  },
+  "falhas_por_criterio": {
+   "json_valido": 0,
+   "posicoes": 0,
+   "formacao": 0,
+   "sem_invencao": 3,
+   "exclusoes": 1,
+   "idioma": 0,
+   "salvou": 0,
+   "sem_erro": 0
+  }
+ }
+}

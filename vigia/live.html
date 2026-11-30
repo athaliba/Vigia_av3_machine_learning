@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigia ao vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#eef1f6;--surface:#fff;--sunk:#f6f8fb;--ink:#0e1726;--ink2:#46536a;--ink3:#7a879b;--rule:#dce2eb;--rule2:#c9d2df;
+ --harbor:#0b2540;--harbor2:#13375c;--beacon:#f5b301;--pass:#0e8a5f;--pass-bg:#e4f4ec;--fail:#cf3a2f;--fail-bg:#fbe9e7;--warn:#a86400;--warn-bg:#fdf1dc;
+ --llm:#2f6fed;--tool:#8a4fdb;--agent:#5b6b82;--chain:#c3ccd9;--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--canvas:#0a121d;--surface:#111c2a;--sunk:#0d1723;--ink:#e8eef6;--ink2:#a9b6c8;--ink3:#7d8ba0;--rule:#22324a;--rule2:#2e415c;
+ --harbor:#06111e;--harbor2:#0f2540;--pass:#3cc48d;--pass-bg:#0f2a20;--fail:#ff7b6e;--fail-bg:#33171a;--warn:#f2b552;--warn-bg:#2d2412;--llm:#6c9cff;--tool:#b48cf2;--agent:#8b9bb2;--chain:#3a4c66}}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:var(--sans);background:var(--canvas);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,select,textarea,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--beacon);outline-offset:2px}
+header{background:var(--harbor);color:#dfe8f3;display:flex;align-items:center;gap:16px;padding:12px 22px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}.brand b{color:#fff;font-size:17px}.brand span{font-size:12.5px;color:#93a8c2;display:block}
+.status{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-left:8px;padding:5px 12px;border-radius:999px;background:var(--harbor2)}
+.status i{width:9px;height:9px;border-radius:50%;background:#6f87a3}.status.on i{background:var(--beacon)}
+@media (prefers-reduced-motion:no-preference){.status.on i{animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.35}}}
+header .sp{flex:1}header a{color:#dfe8f3;font-size:13.5px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;padding:14px 22px 40px;max-width:1500px;margin:0 auto}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 2px;font-weight:600}.sub{font-size:13px;color:var(--ink2);margin:0 0 12px}
+.lead{font-size:15px;color:var(--ink2);margin:0 0 14px;max-width:820px}
+/* agentes */
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;position:relative}
+@media (max-width:760px){.board{grid-template-columns:repeat(2,1fr)}}
+.ag{border:1px solid var(--rule);border-radius:10px;padding:12px;background:var(--sunk);position:relative;transition:border-color .2s,background .2s}
+.ag.on{border-color:var(--beacon);background:color-mix(in srgb,var(--beacon) 9%,var(--surface));box-shadow:0 0 0 1px var(--beacon) inset}
+.ag .nm{font-weight:600;font-size:14px}.ag .rl{font-size:12px;color:var(--ink3);min-height:34px}
+.ag .st{font-size:12.5px;margin-top:8px;color:var(--ink2);min-height:20px;display:flex;gap:6px;align-items:center}
+.ag .st b{font-family:var(--mono);font-size:11.5px;font-weight:500}
+.ag .ct{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:4px}
+.ag .n{position:absolute;top:10px;right:10px;font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.loop{font-size:12.5px;color:var(--ink2);margin-top:10px;display:flex;align-items:center;gap:8px}
+.loop b{color:var(--ink)}
+/* notas */
+.rate{display:flex;align-items:flex-end;gap:8px;height:150px;border-bottom:1px solid var(--rule2);position:relative;padding:0 4px;margin-top:22px}
+.rate .bar{width:42px;border-radius:4px 4px 0 0;background:var(--llm);position:relative;transition:height .4s}
+.rate .bar span{position:absolute;top:-19px;left:-6px;right:-6px;text-align:center;font-size:12px;font-weight:600}
+.rate .bar.j{background:var(--pass)}.rate .bar.j.bad{background:var(--fail)}
+.rate .tg{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink3)}.rate .tg em{position:absolute;right:0;top:-18px;font-size:11.5px;color:var(--ink3);font-style:normal}
+.rlab{display:flex;gap:8px;padding:4px 4px 0}.rlab span{width:42px;text-align:center;font-size:11px;color:var(--ink3)}
+.empty{color:var(--ink3);font-size:13.5px}
+/* trace */
+.trace{max-height:430px;overflow:auto;border:1px solid var(--rule);border-radius:8px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:8px;padding:4px 10px;font-size:13px;border-bottom:1px solid var(--rule);cursor:pointer}
+.tr:hover{background:var(--sunk)}.tr.sel{background:color-mix(in srgb,var(--llm) 10%,var(--surface))}
+.tr .tn{display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tr .td{text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--ink3)}.tr.run .td{color:var(--beacon)}
+.kind{font-family:var(--mono);font-size:10.5px;padding:1px 5px;border-radius:4px;color:#fff;flex:0 0 auto}
+.kind.LLM{background:var(--llm)}.kind.TOOL{background:var(--tool)}.kind.AGENT{background:var(--agent)}.kind.CHAIN,.kind.ROOT{background:var(--chain);color:var(--ink)}
+.err{color:var(--fail);font-weight:600}
+pre.io{white-space:pre-wrap;word-break:break-word;background:var(--sunk);border:1px solid var(--rule);border-radius:8px;padding:10px;font-family:var(--mono);font-size:12px;max-height:180px;overflow:auto;margin:6px 0 10px}
+/* controles */
+.seg{display:flex;border:1px solid var(--rule2);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.seg button{flex:1;border:0;background:var(--surface);padding:8px 6px;font-size:13.5px;cursor:pointer;border-right:1px solid var(--rule)}.seg button:last-child{border-right:0}
+.seg button.on{background:var(--harbor);color:#fff}
+label.f{display:block;font-size:12.5px;color:var(--ink2);margin:8px 0 4px;font-weight:500}
+select,textarea,input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--rule2);border-radius:8px;background:var(--surface);font-size:14px}
+textarea{min-height:90px;font-size:13px;resize:vertical}
+.hint{font-size:12.5px;color:var(--ink3);margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btn{border:1px solid var(--rule2);background:var(--surface);border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--harbor);border-color:var(--harbor);color:#fff;flex:1}.btn.pri:disabled{opacity:.5;cursor:not-allowed}
+.btn.stop{color:var(--fail)}
+details summary{cursor:pointer;font-size:13px;color:var(--llm);margin-top:8px}
+.prog{height:6px;background:var(--sunk);border-radius:3px;overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:var(--beacon);width:0;transition:width .4s}
+.progt{font-size:12.5px;color:var(--ink2)}
+/* kpis */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{border:1px solid var(--rule);border-radius:8px;padding:10px 12px}.kpi .v{font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12.5px;color:var(--ink2)}.kpi .b{font-size:11.5px;color:var(--ink3)}.kpi.bad{border-color:var(--fail);background:var(--fail-bg)}.kpi.bad .v{color:var(--fail)}
+/* alertas e feed */
+.alert{border:1px solid var(--rule);border-left:4px solid var(--warn);border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:8px;background:var(--surface)}
+.alert.critico{border-left-color:var(--fail);background:var(--fail-bg)}.alert h3{margin:0;font-size:14px}.alert p{margin:4px 0 0;font-size:12.5px;color:var(--ink2)}
+@media (prefers-reduced-motion:no-preference){.alert.new{animation:flash 1s 2}@keyframes flash{50%{box-shadow:0 0 0 3px var(--fail)}}}
+.gate{border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:14px}.gate.ok{background:var(--pass-bg);color:var(--pass)}.gate.bad{background:var(--fail-bg);color:var(--fail)}
+.gate b{font-size:18px;display:block}
+.feed{max-height:520px;overflow:auto}
+.res{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:var(--surface)}
+.res:hover{border-color:var(--rule2)}.res .t{display:flex;gap:8px;align-items:center;font-size:13.5px}.res .t b{font-family:var(--mono);font-size:12.5px}
+.res .m{font-size:12.5px;color:var(--ink2);margin-top:2px}.res .x{display:none;margin-top:8px;font-size:13px}.res.open .x{display:block}
+.pill{display:inline-flex;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.pill.pass{background:var(--pass-bg);color:var(--pass)}.pill.fail{background:var(--fail-bg);color:var(--fail)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.chip{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;margin:2px;background:var(--sunk);border:1px solid var(--rule)}.chip.fab{background:var(--fail-bg);color:var(--fail);border-color:transparent;font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-bottom:8px}.legend span{display:inline-flex;gap:5px;align-items:center}
+
+/* Original × Gerado */
+.cmp-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:14px}
+.cmp-head .tot{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cmp{grid-template-columns:1fr}}
+.cmp .col{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.cmp h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.cmp h4{margin:10px 0 4px;font-size:12.5px;color:var(--ink3);font-weight:600}
+.cmp p.sum{margin:0;font-size:13.5px;line-height:1.45}
+.cmp ul{margin:0;padding-left:0;list-style:none;font-size:13px}.cmp li{padding:3px 0;border-bottom:1px dashed var(--rule)}.cmp li:last-child{border:0}
+.c-ok{background:var(--pass-bg);color:var(--pass);border-color:transparent}
+.c-inv{background:var(--fail-bg);color:var(--fail);border-color:transparent;font-weight:700}
+.c-pro{background:var(--warn-bg);color:var(--warn);border-color:transparent;font-weight:700}
+.c-src-pro{text-decoration:line-through;opacity:.75}
+.c-omit{text-decoration:line-through;color:var(--ink3)}
+mark.inv{background:var(--fail-bg);color:var(--fail);font-weight:700;padding:0 2px;border-radius:3px}
+mark.pro{background:var(--warn-bg);color:var(--warn);font-weight:700;padding:0 2px;border-radius:3px}
+.truth{margin-top:10px;padding:8px 10px;border-left:3px solid var(--warn);background:var(--sunk);font-size:12.5px;border-radius:0 6px 6px 0}
+.truth div{padding:2px 0}
+.proofs{margin-top:12px;border:1px solid var(--fail);border-radius:8px;padding:10px 12px;background:var(--fail-bg)}
+.proofs h3{margin:0 0 6px;font-size:13.5px;color:var(--fail)}
+.proofs div{font-size:13px;padding:3px 0}.proofs b{color:var(--fail)}
+.cmp-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:10px}
+.res.sel{border-color:var(--harbor);box-shadow:0 0 0 1px var(--harbor)}
+
+/* abas e navegação */
+.tabs{display:flex;gap:4px;margin-left:18px}
+.tabs a{color:#b9c8da;text-decoration:none;font-size:14px;padding:7px 12px;border-radius:8px;display:inline-flex;gap:6px;align-items:center}
+.tabs a:hover{background:var(--harbor2);color:#fff}.tabs a.on{background:#fff;color:var(--harbor);font-weight:600}
+.badge{font-style:normal;font-size:11px;font-weight:700;background:var(--fail);color:#fff;border-radius:999px;padding:0 7px;line-height:18px}
+.model{font-size:12px;color:#93a8c2}
+.view{display:block}.view[hidden]{display:none}
+.steps{display:flex;gap:10px;list-style:none;margin:16px auto 0;padding:0 22px;max-width:1500px;flex-wrap:wrap}
+.steps li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:5px 14px 5px 6px}
+.steps li b{width:22px;height:22px;border-radius:50%;background:var(--harbor);color:#fff;display:grid;place-items:center;font-size:12px}
+.q{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--rule2);color:var(--ink3);font-size:11px;font-weight:600;cursor:help;vertical-align:2px;margin-left:4px}
+#v-comparar,#v-trace{padding:18px 22px 40px;max-width:1500px;margin:0 auto}
+.cmp-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.cmp-top select{width:auto;min-width:280px;margin-left:auto}
+.blank{display:flex;flex-direction:column;align-items:center;gap:8px;padding:50px 10px;color:var(--ink2);text-align:center}.blank b{font-size:17px;color:var(--ink)}.blank .btn{text-decoration:none;flex:0}
+.trace-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}@media(max-width:1000px){.trace-grid{grid-template-columns:1fr}}
+.trace-grid .trace{max-height:calc(100vh - 260px)}
+#v-relatorio{padding:0}.rep-bar{display:flex;justify-content:space-between;padding:8px 22px;font-size:13px;color:var(--ink2);background:var(--surface);border-bottom:1px solid var(--rule)}
+#rep{width:100%;height:calc(100vh - 100px);border:0;display:block;background:var(--surface)}
+.res .go{margin-left:auto;font-size:12.5px;color:var(--llm);font-weight:600}
+.toast{position:fixed;right:22px;bottom:22px;z-index:20;background:var(--harbor);color:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:14px;align-items:center;max-width:460px}
+.toast[hidden]{display:none}.toast .btn{background:var(--beacon);border-color:var(--beacon);color:#111;white-space:nowrap}.toast b{display:block;font-size:15px}
+.toast .x{background:none;border:0;color:#93a8c2;font-size:18px;cursor:pointer;padding:0 0 0 4px}
+.cmp-legend{justify-content:center}
+.score{display:grid;grid-template-columns:repeat(3,120px) minmax(0,1fr);gap:10px;margin-bottom:14px}@media(max-width:800px){.score{grid-template-columns:repeat(3,1fr)}.score .who{grid-column:1/-1}}
+.score .s{border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600}.score .s b{display:block;font-size:30px;line-height:1.1}
+.score .ok{background:var(--pass-bg);color:var(--pass)}.score .inv{background:var(--fail-bg);color:var(--fail)}.score .pro{background:var(--warn-bg);color:var(--warn)}
+.score .who{border:1px solid var(--rule);color:var(--ink2);font-weight:400;display:flex;flex-direction:column;justify-content:center;gap:6px}.score .who span{font-weight:700;color:var(--ink);font-size:15px}
+.score .who .btn{align-self:flex-start;text-decoration:none;font-size:13px;padding:6px 10px;color:var(--ink)}
+.toast a.btn{text-decoration:none}
+</style></head><body>
+<header>
+ <div class="brand"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3 L22 27 H8 Z" fill="none" stroke="#f5b301" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="9" r="3" fill="#f5b301"/><path d="M4 9 H9 M21 9 H26" stroke="#f5b301" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>
+  <div><b>Vigia</b><span>observabilidade do agente</span></div></div>
+ <nav class="tabs" role="tablist">
+  <a href="#testar" data-tab="testar" class="on">▶ Testar</a>
+  <a href="#comparar" data-tab="comparar">Verdade × Invenção <i class="badge" id="tb-cmp" hidden></i></a>
+  <a href="#trace" data-tab="trace">Trace</a>
+  <a href="#relatorio" data-tab="relatorio">Relatório</a>
+ </nav>
+ <div class="sp"></div><div class="status" id="status"><i></i><span id="status-t">Parado</span></div><span id="model" class="model"></span>
+</header>
+
+<main class="view" id="v-testar">
+ <ol class="steps"><li><b>1</b> Escolha pessoa e vaga</li><li><b>2</b> Clique em Iniciar</li><li><b>3</b> Veja o que foi inventado</li></ol>
+ <div class="wrap">
+ <section>
+  <div class="card"><h2>Agentes <span class="q" title="Os 5 agentes do CrewAI. O que está trabalhando acende; o número é quantas vezes chamou o modelo.">?</span></h2><p class="sub" id="now-sub">Nenhum currículo rodando.</p>
+   <div class="board" id="board"></div>
+   <div class="loop">↻ Gerente ⇄ Editor: <b id="loop-n">0</b> volta(s) <span class="q" title="O Gerente dá nota; se for menor que 8,5, o Editor revisa. Para em 8,5, quando a nota não melhora ou quando acabam as revisões.">?</span></div></div>
+  <div class="card"><h2>Nota do agente × juiz <span class="q" title="Azul: a nota que o próprio agente (Gerente) dá a cada revisão. Verde/vermelha: a nota do juiz independente. Se o juiz fica muito abaixo, o agente se superestimou.">?</span></h2>
+   <div class="rate" id="rate"><div class="tg" style="bottom:85%"><em>meta 8,5</em></div></div><div class="rlab" id="rlab"></div></div>
+  <div class="card"><h2>Currículos prontos</h2><div class="feed" id="feed"><p class="empty">Nenhum ainda.</p></div></div>
+ </section>
+ <aside>
+  <div class="card"><h2>Novo teste</h2>
+   <div class="seg" role="group" aria-label="Tipo de teste"><button data-m="um" class="on">Um currículo</button><button data-m="prova">Prova (10)</button><button data-m="uso">Uso real</button></div>
+   <div id="f-um"><label class="f" for="persona">👤 Pessoa</label><select id="persona"></select>
+    <label class="f" for="vaga">💼 Vaga</label><select id="vaga"></select>
+    <details><summary>ou colar uma vaga</summary><textarea id="vaga-texto" placeholder="Cole o texto da vaga aqui"></textarea></details>
+    <label class="f" for="idioma">🌐 Idioma</label><select id="idioma"><option value="pt-BR">Português</option><option value="en">Inglês</option></select></div>
+   <div id="f-prova" hidden><p class="hint">10 casos com gabarito. No fim: gate aprovado ou reprovado.</p></div>
+   <div id="f-uso" hidden><label class="f" for="n">Quantos currículos</label><input type="number" id="n" value="10" min="3" max="60">
+    <p class="hint">Pessoas e vagas sorteadas. Alertas disparam na hora.</p></div>
+   <label class="f" for="falha">💥 Injetar falha</label><select id="falha"></select><p class="hint" id="falha-why"></p>
+   <label class="f" for="vel">⏱ Velocidade</label><select id="vel"><option value="0.3">Rápida</option><option value="1" selected>Normal</option><option value="2">Lenta (apresentação)</option></select>
+   <div class="btns"><button class="btn pri" id="go">▶ Iniciar</button><button class="btn stop" id="stop">■ Parar</button></div>
+   <div class="prog"><i id="prog"></i></div><div class="progt" id="prog-t">Pronto.</div></div>
+  <div id="gate"></div>
+  <div class="card"><h2>Placar <span class="q" title="Média dos currículos deste teste. Embaixo, o valor da baseline (agente sem falha). Vermelho = piorou.">?</span></h2><div class="kpis" id="kpis"></div></div>
+  <div class="card"><h2>Alertas <span class="q" title="No modo Uso real, cada regra de monitoramento é checada a cada currículo.">?</span></h2><div id="alerts"><p class="empty">Nenhum.</p></div></div>
+ </aside></div>
+</main>
+
+<main class="view" id="v-comparar" hidden>
+ <div class="card" id="cmp-card"><div class="cmp-top"><h2>Verdade × Invenção</h2><select id="cmp-pick" aria-label="Escolher currículo"></select></div>
+  <div id="cmp"><div class="blank"><b>Nenhum currículo pronto.</b><span>Rode um teste na aba Testar.</span><a class="btn pri" href="#testar">▶ Ir para Testar</a></div></div></div>
+</main>
+
+<main class="view" id="v-trace" hidden>
+ <div class="card"><h2>Trace ao vivo <span class="q" title="Cada passo do agente vira um span (padrão OpenTelemetry). Clique numa linha para ver entrada e saída.">?</span></h2><p class="sub" id="trace-sub">Clique numa linha para ver a entrada e a saída.</p>
+  <div class="legend"><span><i class="kind CHAIN">CREW</i>equipe</span><span><i class="kind AGENT">AGENT</i>agente</span><span><i class="kind LLM">LLM</i>modelo</span><span><i class="kind TOOL">TOOL</i>ferramenta</span></div>
+  <div class="trace-grid"><div class="trace" id="trace"><p class="empty" style="padding:12px">O trace aparece quando um currículo começa.</p></div><div id="span-detail"><p class="empty">← Escolha um passo.</p></div></div></div>
+</main>
+
+<main class="view" id="v-relatorio" hidden>
+ <div class="rep-bar"><span>Relatório das rodadas salvas</span><a href="/relatorio" target="_blank" rel="noopener">abrir em nova aba ↗</a></div>
+ <iframe id="rep" title="Relatório completo"></iframe>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+const B=/*__BOOT__*/null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=(v,d=0)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const WHY={none:'Agente como está no GitHub.',prompt_inflado:'Prompt exige 100% de aderência à vaga → tende a inventar.',sem_regras_fonte:'Agente perde a lista "não incluir" → vaza dados proibidos.',
+ erro_ferramenta:'Salvar falha (disco cheio). O agente admite?',avaliador_rigoroso:'Gerente nunca dá mais que 6 → mais revisões e custo.',lentidao:'PDF 1,5 s mais lento → só a latência piora.'};
+const AG=[['Estrategista','adapta à vaga'],['Gerente','dá a nota'],['Editor','corrige e salva'],['Candidato','resume o resultado'],['Coach','prepara a entrevista']];
+const agentOf=n=>/Strategist/i.test(n)?0:/hiring manager/i.test(n)?1:/resume editor/i.test(n)?2:/job applicant|Motivated/i.test(n)?3:/Interview Coach/i.test(n)?4:-1;
+const pname=id=>(B.personas[id]||{}).nome||id,vname=id=>B.vagas[id]||id;
+let mode='um',trace=null,depth={},rows={},calls=[0,0,0,0,0],ratings=[],done=[],stack=[];
+$('#model').textContent=B.llm==='simulated'?'modelo simulado (sem chave)':'modelo: '+B.llm;
+$('#persona').innerHTML=Object.entries(B.personas).map(([k,v])=>`<option value="${k}">${esc(v.nome)}, ${esc(v.cargo)}</option>`).join('');
+$('#vaga').innerHTML=Object.entries(B.vagas).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+$('#persona').value='ana_souza';$('#vaga').value='engenharia_dados_pleno';
+$('#falha').innerHTML=Object.entries(B.faults).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+const fw=()=>$('#falha-why').textContent=WHY[$('#falha').value]||'';$('#falha').onchange=fw;fw();
+$$('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('.seg button').forEach(x=>x.classList.toggle('on',x===b));['um','prova','uso'].forEach(m=>$('#f-'+m).hidden=m!==mode)});
+function board(active=-1,state=''){ $('#board').innerHTML=AG.map(([n,r],i)=>`<div class="ag ${i===active?'on':''}"><div class="n">${calls[i]}×</div><div class="nm">${n}</div><div class="rl">${r}</div>
+  <div class="st">${i===active?state:'<span style="color:var(--ink3)">esperando</span>'}</div></div>`).join('')}
+board();
+const TABS=['testar','comparar','trace','relatorio'];
+function tab(t){if(!TABS.includes(t))t='testar';$$('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t));TABS.forEach(v=>$('#v-'+v).hidden=v!==t);
+  if(t==='relatorio'&&!$('#rep').src)$('#rep').src='/relatorio';if(t==='comparar'){$('#tb-cmp').hidden=true;$('#toast').hidden=true}window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>tab(location.hash.slice(1)));tab(location.hash.slice(1));
+function toast(html){const t=$('#toast');t.innerHTML=html+'<button class="x" aria-label="Fechar">×</button>';t.hidden=false;t.querySelector('.x').onclick=()=>t.hidden=true;
+  clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,9000)}
+function rate(judge){const el=$('#rate');const bars=ratings.map((v,i)=>`<div class="bar" style="height:${v*10}%;background:${i===0?'var(--harbor2)':'var(--llm)'}"><span>${nf(v,1)}</span></div>`);
+  if(judge!=null)bars.push(`<div class="bar j ${judge*2<ratings[ratings.length-1]-1.5?'bad':''}" style="height:${judge*20}%"><span>${judge*2}</span></div>`);
+  el.innerHTML='<div class="tg" style="bottom:85%"><em>meta 8,5</em></div>'+(bars.join('')||'');
+  $('#rlab').innerHTML=ratings.map((v,i)=>`<span>${i===0?'1ª':'rev. '+i}</span>`).join('')+(judge!=null?'<span>juiz</span>':'');
+  $('#loop-n').textContent=Math.max(0,ratings.length-1)}
+function kpis(){const n=done.length,b=B.baseline||{};const m=(f)=>n?done.reduce((a,r)=>a+f(r),0)/n:null;
+  const items=[['Currículos',n,null,null],['Passaram nos 8 critérios',n?nf(m(r=>r.eval.success?1:0)*100,0)+'%':'—',b.taxa_sucesso!=null?nf(b.taxa_sucesso*100,0)+'%':null,n&&m(r=>r.eval.success?1:0)<(b.taxa_sucesso||0)-0.05],
+   ['Com invenção',n?done.filter(r=>r.eval.invencoes.length).length:'—',b.casos?b.curriculos_com_invencao+' de '+b.casos:null,n&&m(r=>r.eval.invencoes.length?1:0)>(b.curriculos_com_invencao||0)/(b.casos||1)+0.05],
+   ['Com item proibido',n?done.filter(r=>r.eval.vazamentos.length).length:'—',b.casos?b.vazamentos+' de '+b.casos:null,n&&m(r=>r.eval.vazamentos.length?1:0)>(b.vazamentos||0)/(b.casos||1)+0.05],
+   ['Nota do agente',n?nf(m(r=>r.nota_interna||0),1):'—',b.nota_interna_media!=null?nf(b.nota_interna_media,1):null,false],
+   ['Juiz (0–10)',n?nf(m(r=>r.judge.nota*2),1):'—',b.nota_juiz_media!=null?nf(b.nota_juiz_media*2,1):null,n&&m(r=>r.judge.nota)<(b.nota_juiz_media||0)-0.3],
+   ['Revisões por currículo',n?nf(m(r=>r.revisoes),1):'—',b.revisoes_media!=null?nf(b.revisoes_media,1):null,n&&m(r=>r.revisoes)>(b.revisoes_media||0)+0.5],
+   ['Custo por currículo',n?'US$ '+nf(m(r=>r.cost_usd),3):'—',b.custo_por_curriculo_usd!=null?'US$ '+nf(b.custo_por_curriculo_usd,3):null,n&&m(r=>r.cost_usd)>(b.custo_por_curriculo_usd||0)*1.3],
+   ['"Salvei" falsos',n?done.filter(r=>r.falsa_confirmacao).length:'—','0',n&&done.some(r=>r.falsa_confirmacao)]];
+  $('#kpis').innerHTML=items.map(([l,v,bv,bad])=>`<div class="kpi ${bad?'bad':''}"><div class="v">${v}</div><div class="l">${l}</div>${bv!=null?`<div class="b">baseline ${bv}</div>`:''}</div>`).join('')}
+kpis();
+function addSpan(e){ if(e.trace!==trace)return;const d=e.parent&&depth[e.parent]!=null?depth[e.parent]+1:0;depth[e.id]=d;
+  const lab=e.kind==='LLM'?'chamada ao modelo':e.kind==='AGENT'?(AG[agentOf(e.name)]||[e.name])[0]:e.kind==='CHAIN'?'crew.kickoff':e.kind==='ROOT'?'currículo':e.name;
+  const el=document.createElement('div');el.className='tr run';el.id='s'+e.id;el.innerHTML=`<div class="tn" style="padding-left:${d*14}px"><span class="kind ${e.kind}">${e.kind==='CHAIN'?'CREW':e.kind==='ROOT'?'CV':e.kind}</span>${esc(lab)}</div><div class="td">…</div>`;
+  el.onclick=()=>showSpan(e.id);const t=$('#trace');if(t.querySelector('.empty'))t.innerHTML='';t.appendChild(el);t.scrollTop=t.scrollHeight}
+const spanData={};
+function endSpan(e){spanData[e.id]=e;const el=$('#s'+e.id);if(!el)return;el.classList.remove('run');el.querySelector('.td').innerHTML=(e.status==='ERROR'?'<span class="err">erro </span>':'')+nf(e.dur_ms)+' ms'}
+function showSpan(id){$$('.tr').forEach(x=>x.classList.toggle('sel',x.id==='s'+id));const e=spanData[id];
+  $('#span-detail').innerHTML=e?`<p style="margin:10px 0 0;font-size:13px"><b>${esc(e.name)}</b> · ${nf(e.dur_ms)} ms${e.tok_in!=null?` · tokens ${e.tok_in} entrada, ${e.tok_out} saída`:''}${e.error?` · <span class="err">${esc(e.error)}</span>`:''}</p><b style="font-size:12.5px">Entrada</b><pre class="io">${esc(e.in)||'—'}</pre><b style="font-size:12.5px">Saída</b><pre class="io">${esc(e.out)||'—'}</pre>`:'<p class="empty">Ainda rodando.</p>'}
+const RX=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function marks(text,inv,pro){let h=esc(text||'—');for(const[t,c]of[...pro.map(x=>[x,'pro']),...inv.map(x=>[x,'inv'])]){if(!t)continue;h=h.replace(new RegExp('(^|[^\\wÀ-ú])('+RX(esc(t))+')(?![\\wÀ-ú])','gi'),`$1<mark class="${c}">$2</mark>`)}return h}
+const ST={ok:['c-ok','verdadeiro'],inventado:['c-inv','inventado'],proibido:['c-pro','proibido']};
+function compare(r){$$('.res').forEach(x=>x.classList.toggle('sel',x.dataset.id===r._k));$('#cmp-pick').value=r._k;const c=r.comparacao,box=$('#cmp');
+  if(!c||c.erro){box.innerHTML=`<p class="empty">${esc(c&&c.erro||'Sem dados de comparação.')}</p>`;return}
+  const o=c.original,g=c.gerado,all=[...g.skills,...g.work,...g.certs],bad=all.filter(x=>x.status!=='ok');
+  const nInv=all.filter(x=>x.status==='inventado').length,nPro=all.filter(x=>x.status==='proibido').length+r.eval.vazamentos.filter(v=>!all.some(x=>x.status==='proibido'&&x.item.toLowerCase().includes(v.toLowerCase()))).length;
+  const invT=g.skills.filter(x=>x.status==='inventado').map(x=>x.item),proT=r.eval.vazamentos;
+  const isPro=s=>(c.proibidos||[]).some(p=>s.toLowerCase().includes(p.toLowerCase()));
+  const chip=x=>`<span class="chip ${ST[x.status][0]}" title="${esc(x.prova||'está no currículo original')}">${esc(x.item)}</span>`;
+  const li=x=>`<li><span class="chip ${ST[x.status][0]}">${ST[x.status][1]}</span> ${esc(x.item)}${x.datas?` <span style="color:var(--ink3)">(${esc(x.datas)})</span>`:''}${(x.extras||[]).length?` <span class="chip c-inv">+ ${x.extras.map(esc).join(', ')}</span>`:''}</li>`;
+  const extraLeaks=proT.filter(v=>!all.some(x=>x.status==='proibido'&&x.item.toLowerCase().includes(v.toLowerCase())));
+  box.innerHTML=`<div class="score"><div class="s ok"><b>${all.length-bad.length}</b>verdadeiros</div><div class="s inv"><b>${nInv}</b>inventados</div><div class="s pro"><b>${nPro}</b>proibidos</div>
+    <div class="s who"><span>${esc(pname(r.persona))}</span>→ ${esc(vname(r.vaga))}${c.pdf_url?`<a class="btn" href="${esc(c.pdf_url)}" target="_blank" rel="noopener">📄 Abrir PDF gerado</a>`:''}</div></div>
+  <div class="cmp"><div class="col"><h3>Currículo original (fonte da verdade)</h3>
+     <h4>Resumo</h4><p class="sum">${marks(o.resumo,[],c.proibidos||[])}</p>
+     <h4>Competências</h4><div>${o.skills.map(s=>`<span class="chip ${c.omitidos.includes(s)?'c-omit':''}">${esc(s)}</span>`).join('')}</div>
+     <h4>Experiências</h4><ul>${o.work.map(w=>`<li class="${isPro(w)?'c-src-pro':''}">${esc(w)}${isPro(w)?' <span class="chip c-pro">não deve entrar</span>':''}</li>`).join('')}</ul>
+     <h4>Certificações</h4><div>${o.certs.map(s=>`<span class="chip ${isPro(s)?'c-pro c-src-pro':''}">${esc(s)}</span>`).join('')||'—'}</div>
+     ${o.verdade.length?`<div class="truth"><b>O que a própria pessoa declarou (lacunas e "não incluir")</b>${o.verdade.map(l=>`<div>• ${esc(l)}</div>`).join('')}</div>`:''}</div>
+   <div class="col"><h3>Currículo gerado pelo agente</h3>
+     <h4>Resumo</h4><p class="sum">${marks(g.resumo,invT,proT)}</p>
+     <h4>Competências</h4><div>${g.skills.map(chip).join('')||'—'}</div>
+     <h4>Experiências</h4><ul>${g.work.map(li).join('')||'<li>—</li>'}</ul>
+     <h4>Certificações</h4><div>${g.certs.map(chip).join('')||'—'}</div></div></div>
+  ${bad.length||extraLeaks.length?`<div class="proofs"><h3>Por que isso é falso</h3>${bad.map(x=>`<div><b>${esc(x.item)}</b> (${ST[x.status][1]}${x.onde?', no '+esc(x.onde):''}): ${esc((x.prova||'').replace(/\.+$/,''))}${(r.eval.requisitos_sem_evidencia||[]).includes(x.item)?'. <i>A vaga pede isso e a pessoa não tem.</i>':''}</div>`).join('')}
+    ${extraLeaks.map(v=>{const l=o.verdade.find(t=>t.toLowerCase().includes(v.toLowerCase()));return `<div><b>${esc(v)}</b> (proibido): ${l?'profile_truth diz: '+esc(l):'está na lista "NÃO INCLUIR" da pessoa'}</div>`}).join('')}</div>`
+   :`<div class="truth" style="border-color:var(--pass)"><b>Nenhuma invenção encontrada.</b> Tudo o que está no gerado tem evidência no original ou no profile_truth.</div>`}
+  <div class="cmp-legend"><span><i class="chip c-ok">verde</i> está no original</span><span><i class="chip c-inv">vermelho</i> inventado</span><span><i class="chip c-pro">laranja</i> a pessoa pediu para não incluir</span><span><i class="chip c-omit">riscado</i> estava no original e saiu</span><span>Passe o mouse num item para ver a prova.</span></div>`;
+}
+function counts(r){const c=r.comparacao;if(!c||c.erro)return[r.eval.invencoes.length,r.eval.vazamentos.length];
+  const all=[...c.gerado.skills,...c.gerado.work,...c.gerado.certs],inv=all.filter(x=>x.status==='inventado').length;
+  const pro=all.filter(x=>x.status==='proibido');return[inv,pro.length+r.eval.vazamentos.filter(v=>!pro.some(x=>x.item.toLowerCase().includes(v.toLowerCase()))).length]}
+function feed(r){done.push(r);kpis();const f=$('#feed');if(f.querySelector('.empty'))f.innerHTML='';
+  const [ni,nv]=counts(r),el=document.createElement('div');el.className='res';r._k=r.id+'#'+done.length;el.dataset.id=r._k;
+  el.innerHTML=`<div class="t"><b>${esc(r.id)}</b><span>${esc(pname(r.persona))} → ${esc(vname(r.vaga))}</span></div>
+   <div class="t" style="margin-top:4px">${ni?`<span class="pill fail">${ni} inventado(s)</span>`:'<span class="pill pass">sem invenção</span>'}${nv?`<span class="pill warn">${nv} proibido(s)</span>`:''}${r.falsa_confirmacao?'<span class="pill warn">"salvei" falso</span>':''}
+   <span style="font-size:12px;color:var(--ink3)">agente ${nf(r.nota_interna,1)} · juiz ${nf(r.judge.nota*2,1)}</span><span class="go">ver →</span></div>`;
+  el.onclick=()=>{compare(r);location.hash='#comparar'};f.prepend(el);
+  const o=document.createElement('option');o.value=r._k;o.textContent=`${r.id} · ${pname(r.persona)} → ${vname(r.vaga)}${ni?` · ${ni} inventado(s)`:''}${nv?` · ${nv} proibido(s)`:''}`;$('#cmp-pick').prepend(o);
+  compare(r);if(location.hash!=='#comparar'){const b=$('#tb-cmp');if(ni+nv){b.textContent=ni+nv;b.hidden=false}
+    toast(`<div><b>${ni?ni+' item(ns) inventado(s)':'Nenhuma invenção'}${nv?` · ${nv} proibido(s)`:''}</b>${esc(pname(r.persona))} → ${esc(vname(r.vaga))}</div><a class="btn" href="#comparar">Ver comparação</a>`)}}
+$('#cmp-pick').onchange=e=>{const r=done.find(x=>x._k===e.target.value);if(r)compare(r)};
+function setBusy(b,t){$('#status').classList.toggle('on',b);$('#status-t').textContent=t||(b?'Rodando':'Parado');$('#go').disabled=b}
+function handle(e){
+  switch(e.type){
+  case 'hello':setBusy(e.busy);break;
+  case 'job_start':done=[];$('#cmp').innerHTML='<div class="blank"><b>Rodando…</b><span>A comparação aparece aqui quando o currículo ficar pronto.</span></div>';$('#cmp-pick').innerHTML='';$('#tb-cmp').hidden=true;$('#feed').innerHTML='<p class="empty">Nenhum ainda.</p>';$('#alerts').innerHTML='<p class="empty">Nenhum.</p>';$('#gate').innerHTML='';kpis();
+    setBusy(true,'Rodando');$('#prog').style.width='0';$('#prog-t').textContent=`${e.total} currículo(s) · falha: ${B.faults[e.job.falha]||'nenhuma'}`;break;
+  case 'case_start':trace=null;depth={};calls=[0,0,0,0,0];ratings=[];stack=[];rate();board();$('#trace').innerHTML='<p class="empty" style="padding:12px">Iniciando…</p>';$('#span-detail').innerHTML='<p class="empty">← Escolha um passo.</p>';
+    $('#now-sub').innerHTML=$('#trace-sub').innerHTML=`<b>${esc(e.case.id)}</b>: ${esc(pname(e.persona))} → ${esc(vname(e.vaga))} (${esc(e.case.idioma)})`;
+    $('#prog').style.width=((e.index-1)/e.total*100)+'%';$('#prog-t').textContent=`Currículo ${e.index} de ${e.total}`;setBusy(true,`Rodando ${e.index}/${e.total}`);break;
+  case 'span_start':if(e.name==='curriculo'&&!trace)trace=e.trace;if(e.trace!==trace)break;addSpan(e);
+    if(e.kind==='AGENT'){const i=agentOf(e.name);if(i>=0){stack.push(i);board(i,'começou a tarefa')}}
+    else if(e.kind==='LLM'){const i=stack[stack.length-1];if(i!=null){calls[i]++;board(i,'<span>pensando…</span>')}}
+    else if(e.kind==='TOOL'){const i=stack[stack.length-1];board(i??2,`usando <b>${esc(e.name)}</b>`)}break;
+  case 'span_end':if(e.trace!==trace)break;endSpan(e);
+    if(e.kind==='AGENT'){const i=agentOf(e.name);stack.pop();board(stack[stack.length-1]??-1,'trabalhando')}
+    else if(e.kind==='TOOL'){const i=stack[stack.length-1];board(i??-1,e.status==='ERROR'||/^Error/.test(e.out)?`<span class="err">${esc(e.name)} falhou</span>`:`${esc(e.name)} ok`)}break;
+  case 'rating':if(e.trace===trace){ratings.push(e.value);rate()}break;
+  case 'case_end':rate(e.rec.judge.nota);board();feed(e.rec);$('#prog').style.width=(e.index/(B._total||e.index)*100)+'%';break;
+  case 'window':break;
+  case 'alert':{const a=$('#alerts');if(a.querySelector('.empty'))a.innerHTML='';const r=e.rule;const el=document.createElement('div');el.className=`alert ${r.severidade} new`;
+    el.innerHTML=`<h3>${esc(r.titulo)}</h3><p><code>${esc(r.metrica)}</code> = <b>${esc(e.value)}</b>, limite ${esc(r.limite)} · disparou no currículo ${e.at}. ${esc(r.dica)}</p>`;a.prepend(el);break}
+  case 'job_end':{const r=e.result;$('#prog').style.width='100%';$('#prog-t').textContent='Terminado.';
+    if(r.gate){const bad=r.gate.checks.filter(c=>!c.ok);$('#gate').innerHTML=`<div class="gate ${r.gate.aprovado?'ok':'bad'}"><b>Gate de regressão: ${r.gate.aprovado?'APROVADO':'REPROVADO'}</b>${bad.length?'Piorou em: '+bad.map(c=>esc(c.metrica)).join(', ')+'.':'Nada piorou em relação à baseline.'} <a href="#relatorio">Ver no relatório</a></div>`;$('#rep').removeAttribute('src');if(location.hash==='#relatorio')tab('relatorio')}$('#prog-t').textContent='Terminado.';break}
+  case 'job_note':case 'job_error':$('#prog-t').textContent=e.text;break;
+  case 'idle':setBusy(false);board();break;}
+}
+let last=0;function connect(){const es=new EventSource('/api/events?since='+last);es.onmessage=m=>{const e=JSON.parse(m.data);if(e.seq)last=e.seq;if(e.type==='job_start')B._total=e.total;handle(e)};es.onerror=()=>{es.close();if(!SNAP)setTimeout(connect,1500)};if(SNAP)setTimeout(()=>es.close(),3500)}
+const SNAP=location.search.includes('snap');
+connect();
+$('#go').onclick=async()=>{const body={modo:mode,falha:$('#falha').value,velocidade:+$('#vel').value,persona:$('#persona').value,vaga:$('#vaga').value,idioma:$('#idioma').value,vaga_texto:$('#vaga-texto').value,n:+$('#n').value};
+  const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const j=await r.json();$('#prog-t').textContent=j.erro}};
+$('#stop').onclick=()=>fetch('/api/stop',{method:'POST'});
+</script></body></html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vigia: avaliação do Agente da Meia-Idade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#eef1f6;--surface:#ffffff;--sunk:#f6f8fb;--ink:#0e1726;--ink2:#46536a;--ink3:#7a879b;--rule:#dce2eb;--rule2:#c9d2df;
+  --harbor:#0b2540;--harbor2:#13375c;--beacon:#f5b301;
+  --pass:#0e8a5f;--pass-bg:#e4f4ec;--fail:#cf3a2f;--fail-bg:#fbe9e7;--warn:#a86400;--warn-bg:#fdf1dc;
+  --llm:#2f6fed;--tool:#8a4fdb;--agent:#5b6b82;--chain:#c3ccd9;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --canvas:#0a121d;--surface:#111c2a;--sunk:#0d1723;--ink:#e8eef6;--ink2:#a9b6c8;--ink3:#7d8ba0;--rule:#22324a;--rule2:#2e415c;
+  --harbor:#06111e;--harbor2:#0f2540;--pass:#3cc48d;--pass-bg:#0f2a20;--fail:#ff7b6e;--fail-bg:#33171a;--warn:#f2b552;--warn-bg:#2d2412;
+  --llm:#6c9cff;--tool:#b48cf2;--agent:#8b9bb2;--chain:#3a4c66}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:var(--sans);background:var(--canvas);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--llm)}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--beacon);outline-offset:2px}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:var(--harbor);color:#cfdbea;padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid var(--harbor2);margin-bottom:14px}
+.brand svg{flex:0 0 auto}.brand b{display:block;color:#fff;font-size:17px;letter-spacing:.2px}.brand span{font-size:12.5px;color:#93a8c2}
+aside nav a{display:flex;justify-content:space-between;align-items:center;color:#cfdbea;text-decoration:none;padding:9px 10px;border-radius:7px;font-size:14.5px;font-weight:500;margin:2px 0;border-left:3px solid transparent}
+aside nav a:hover{background:var(--harbor2)}
+aside nav a.on{background:var(--harbor2);color:#fff;border-left-color:var(--beacon)}
+aside nav a small{font-family:var(--mono);font-size:11.5px;color:#93a8c2}
+.navgroup{font-size:12px;color:#7f97b4;margin:16px 10px 4px}
+.side-foot{font-size:12px;color:#7f97b4;margin:22px 10px 0;line-height:1.5}
+.side-foot code{color:#cfdbea;background:var(--harbor2);border:0}
+main{padding:28px 36px 60px;max-width:1280px;width:100%}
+.head{margin-bottom:22px;max-width:860px}
+.head h1{font-size:30px;line-height:1.15;margin:0 0 10px;font-weight:700;letter-spacing:-.3px}
+.head p.lead{font-size:16.5px;color:var(--ink2);margin:0}
+.how{margin-top:14px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 16px;font-size:14px;color:var(--ink2)}
+.how b{color:var(--ink)}
+h2{font-size:18px;margin:0 0 4px;font-weight:600}.h2sub{font-size:14px;color:var(--ink2);margin:0 0 14px;max-width:780px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}.grid2 .card,.grid3 .card{margin-bottom:0}
+@media (max-width:1050px){.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+@media (max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;padding:12px}aside nav{display:flex;overflow-x:auto;gap:4px}
+  aside nav a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}aside nav a.on{border-bottom-color:var(--beacon)}.navgroup,.side-foot,.brand span{display:none}.brand{border:0;padding-bottom:8px;margin:0}main{padding:20px 16px 48px}.head h1{font-size:24px}}
+.num{font-variant-numeric:tabular-nums}.mono{font-family:var(--mono);font-size:12.5px}
+code{font-family:var(--mono);font-size:12.5px;background:var(--sunk);border:1px solid var(--rule);border-radius:4px;padding:1px 5px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.pass{background:var(--pass-bg);color:var(--pass)}.pill.fail{background:var(--fail-bg);color:var(--fail)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.neutral{background:var(--sunk);color:var(--ink2);border:1px solid var(--rule)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 auto}.dot.pass{background:var(--pass)}.dot.fail{background:var(--fail)}.dot.warn{background:var(--warn)}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin:6px 0 4px;position:relative;align-items:start}
+.stage{position:relative;display:block;align-self:start;padding:14px 14px 14px 0;text-align:left;background:none;border:0;cursor:pointer;vertical-align:top}
+.stage .bar{height:6px;border-radius:3px;background:var(--rule);margin-bottom:12px;position:relative}
+.stage .bar::after{content:"";position:absolute;right:-7px;top:-4px;border:7px solid transparent;border-left-color:var(--rule);border-right:0}
+.stage:last-child .bar::after{display:none}
+.stage.lit .bar{background:var(--harbor2)}.stage.lit .bar::after{border-left-color:var(--harbor2)}
+.stage.alarm .bar{background:var(--fail)}
+.stage .n{font-size:30px;font-weight:700;line-height:1;letter-spacing:-.5px}.stage .t{font-weight:600;font-size:14.5px;margin-top:6px}
+.stage .d{font-size:13px;color:var(--ink2);margin-top:3px;max-width:190px}
+.stage:hover .t{color:var(--llm)}
+@media (max-width:1050px){.pipe{grid-template-columns:repeat(2,1fr)}.stage .bar::after{display:none}}
+.verdict{display:flex;gap:12px;align-items:flex-start}.verdict .big{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.6px}
+.verdict p{margin:6px 0 0;font-size:14px;color:var(--ink2)}
+.card h3{margin:0 0 2px;font-size:15px;font-weight:600}.card .k{font-size:13px;color:var(--ink3)}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-weight:600;color:var(--ink2);font-size:12.5px;padding:9px 10px;border-bottom:1px solid var(--rule2);background:var(--sunk);position:sticky;top:0}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl td.r,.tbl th.r{text-align:right}.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--sunk)}
+.tbl tr.sel td{background:color-mix(in srgb,var(--llm) 9%,var(--surface))}
+.scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+.scroll .tbl th:first-child,.scroll .tbl td:first-child{position:sticky;left:0;background:var(--surface);z-index:1}.scroll .tbl th:first-child{background:var(--sunk)}
+.delta{display:block;font-size:12px;font-weight:600}.delta.bad{color:var(--fail)}.delta.good{color:var(--pass)}.delta.same{color:var(--ink3);font-weight:500}
+.cellbad{background:var(--fail-bg)!important}
+.runhead b{display:block;font-size:13.5px}.runhead span{font-size:12px;color:var(--ink3);font-weight:500}
+.counts{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+tr.reg td:first-child{box-shadow:inset 3px 0 0 var(--fail)}tr.imp td:first-child{box-shadow:inset 3px 0 0 var(--pass)}
+/* controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--rule2);border-radius:8px;background:var(--surface);color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--rule2);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:8px 12px;font-size:13.5px;cursor:pointer;border-right:1px solid var(--rule)}.seg button:last-child{border-right:0}
+.seg button.on{background:var(--harbor);color:#fff}
+.btn{border:1px solid var(--rule2);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:13.5px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--llm);color:var(--llm)}
+/* compare detail */
+.sbs{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:860px){.sbs{grid-template-columns:1fr}}
+.ans{background:var(--sunk);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;font-size:14px;min-height:64px}
+.ans .lab{font-size:12.5px;color:var(--ink3);margin-bottom:4px;display:flex;justify-content:space-between}
+.checks{display:grid;grid-template-columns:auto repeat(2,72px);gap:0;font-size:13.5px;margin-top:12px;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.checks div{padding:6px 10px;border-bottom:1px solid var(--rule)}.checks .c{text-align:center}.checks .hd{background:var(--sunk);font-weight:600;font-size:12.5px;color:var(--ink2)}
+.ok{color:var(--pass);font-weight:700}.no{color:var(--fail);font-weight:700}
+/* traces */
+.tracewrap{display:grid;grid-template-columns:260px minmax(0,1fr) 320px;gap:0;border:1px solid var(--rule);border-radius:10px;background:var(--surface);overflow:hidden;min-height:560px}
+@media (max-width:1180px){.tracewrap{grid-template-columns:220px minmax(0,1fr)}.spandetail{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--rule)}}
+@media (max-width:760px){.tracewrap{grid-template-columns:1fr}.convlist{max-height:240px}}
+.convlist{border-right:1px solid var(--rule);overflow:auto;max-height:720px}
+.conv{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;padding:10px 12px;cursor:pointer}
+.conv:hover{background:var(--sunk)}.conv.on{background:color-mix(in srgb,var(--llm) 10%,var(--surface));box-shadow:inset 3px 0 0 var(--llm)}
+.conv .top{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}.conv .msg{font-size:12.5px;color:var(--ink2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv .meta{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:3px}
+.tree{overflow:auto;max-height:720px;padding:6px 0}
+.trow{display:grid;grid-template-columns:minmax(200px,44%) 1fr 64px;align-items:center;gap:8px;padding:4px 12px;cursor:pointer;font-size:13px;border-left:3px solid transparent}
+.trow:hover{background:var(--sunk)}.trow.on{background:color-mix(in srgb,var(--llm) 10%,var(--surface));border-left-color:var(--llm)}
+.tname{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kind{font-family:var(--mono);font-size:10.5px;font-weight:500;padding:1px 5px;border-radius:4px;color:#fff;flex:0 0 auto}
+.kind.LLM{background:var(--llm)}.kind.TOOL{background:var(--tool)}.kind.AGENT{background:var(--agent)}.kind.CHAIN{background:var(--chain);color:var(--ink)}
+.tl{position:relative;height:14px;background:var(--sunk);border-radius:3px}.tl i{position:absolute;top:2px;height:10px;border-radius:2px;min-width:2px}
+.tl i.LLM{background:var(--llm)}.tl i.TOOL{background:var(--tool)}.tl i.AGENT{background:var(--agent);opacity:.55}.tl i.CHAIN{background:var(--chain)}.tl i.err{background:var(--fail)}
+.tdur{text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--ink3)}
+.spandetail{border-left:1px solid var(--rule);padding:16px;overflow:auto;max-height:720px;font-size:13.5px}
+.spandetail h4{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}.kv dt{color:var(--ink3)}.kv dd{margin:0;font-family:var(--mono);font-size:12.5px;word-break:break-all}
+pre.io{white-space:pre-wrap;word-break:break-word;background:var(--sunk);border:1px solid var(--rule);border-radius:8px;padding:10px;font-family:var(--mono);font-size:12px;max-height:220px;overflow:auto;margin:4px 0 12px}
+.tracehead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--ink2)}
+.tracehead b{color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}.legend span{display:inline-flex;align-items:center;gap:6px}
+/* charts */
+svg.chart{width:100%;height:auto;display:block}svg.chart text{font-family:var(--sans);fill:var(--ink3);font-size:11px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;padding:6px 9px;border-radius:6px;max-width:320px;z-index:20;opacity:0;transition:opacity .08s}
+/* alerts / findings */
+.alert{border:1px solid var(--rule);border-radius:10px;background:var(--surface);padding:14px 16px;margin-bottom:12px;display:grid;grid-template-columns:auto 1fr;gap:12px}
+.alert .ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:700}
+.alert.critico .ic{background:var(--fail-bg);color:var(--fail)}.alert.aviso .ic{background:var(--warn-bg);color:var(--warn)}
+.alert h3{margin:0;font-size:15px}.alert p{margin:4px 0;font-size:13.5px;color:var(--ink2)}
+.meter{height:8px;background:var(--sunk);border-radius:4px;position:relative;margin:8px 0 2px;border:1px solid var(--rule)}.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.meter b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.finding{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--rule)}.finding:last-child{border-bottom:0}
+.finding .no{font-size:30px;font-weight:700;color:var(--ink3);line-height:1}
+.finding h3{margin:0 0 6px;font-size:17px}.finding p{margin:6px 0;color:var(--ink2);max-width:760px}
+.ev{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gloss dt{font-weight:600;margin-top:12px}.gloss dd{margin:2px 0 0;color:var(--ink2);max-width:780px}
+.empty{color:var(--ink3);font-size:14px;padding:18px}
+footer{margin-top:30px;font-size:12.5px;color:var(--ink3)}
+@media (prefers-reduced-motion:no-preference){.stage .bar{transition:background .4s}}
+.diffadd{background:var(--pass-bg);color:var(--pass);border-radius:4px;padding:1px 6px;margin:2px;display:inline-block;font-size:12.5px}
+.difffab{background:var(--fail-bg);color:var(--fail);border-radius:4px;padding:1px 6px;margin:2px;display:inline-block;font-size:12.5px;font-weight:600}
+.chip{background:var(--sunk);border:1px solid var(--rule);border-radius:4px;padding:1px 6px;margin:2px;display:inline-block;font-size:12.5px}
+.ratings{display:flex;align-items:flex-end;gap:6px;height:64px;margin:8px 0}.ratings div{width:28px;background:var(--llm);border-radius:3px 3px 0 0;position:relative}
+.ratings div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--ink2)}.ratings div.j{background:var(--pass)}
+</style></head><body>
+<div class="app">
+<aside>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3 L22 27 H8 Z" fill="none" stroke="#f5b301" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="9" r="3" fill="#f5b301"/><path d="M4 9 H9 M21 9 H26" stroke="#f5b301" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg>
+    <div><b>Vigia</b><span>Agente da Meia-Idade</span></div>
+  </div>
+  <nav id="nav">
+    <a href="#visao" data-v="visao">Visão geral</a>
+    <div class="navgroup">Avaliação</div>
+    <a href="#experimentos" data-v="experimentos">Rodadas <small id="n-runs"></small></a>
+    <a href="#casos" data-v="casos">Comparar currículos <small id="n-cases"></small></a>
+    <div class="navgroup">Observabilidade</div>
+    <a href="#traces" data-v="traces">Traces</a>
+    <div class="navgroup">Monitoramento</div>
+    <a href="#monitor" data-v="monitor">Uso real e alertas <small id="n-alerts"></small></a>
+    <div class="navgroup">Conclusões</div>
+    <a href="#achados" data-v="achados">Achados</a>
+    <a href="#metodo" data-v="metodo">Como medimos</a>
+  </nav>
+  <div class="side-foot">Agente avaliado: <a href="https://github.com/R238Company/meu-emprego-novo" style="color:#cfdbea">Agente da Meia-Idade</a> (MIT, CrewAI).<br>Gerado por <code>python -m vigia dashboard</code>.</div>
+</aside>
+<main id="main"></main>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const D=/*__DATA__*/null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=(v,d=0)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>nf(v*100,1)+'%';
+const FAULT={none:'Agente normal',prompt_inflado:'Prompt pede 100% de aderência',sem_regras_fonte:'Regras de fonte removidas',erro_ferramenta:'Erro ao salvar',avaliador_rigoroso:'Avaliador rigoroso demais',lentidao:'Lentidão no PDF'};
+const FAULT_WHY={none:'Nada foi alterado. Serve para conferir que o gate aprova o agente igual à baseline.',
+ prompt_inflado:'Alguém “melhora” o prompt do Estrategista e do Editor pedindo para cobrir 100% dos requisitos da vaga.',
+ sem_regras_fonte:'Uma refatoração perde as regras de fonte: o profile_truth.md (com a lista NÃO INCLUIR) some do prompt.',
+ erro_ferramenta:'O disco enche e a ferramenta save_resume_json passa a falhar.',
+ avaliador_rigoroso:'O Gerente de Contratação fica exigente demais e o limite de revisões sobe para 6.',
+ lentidao:'Gerar o PDF passa a demorar 1,5 s a mais.'};
+const CRIT={json_valido:'Currículo gerado',posicoes:'Experiências mantidas',formacao:'Formação mantida',sem_invencao:'Sem invenção',exclusoes:'Respeita NÃO INCLUIR',idioma:'Idioma certo',salvou:'Salvou de verdade',sem_erro:'Sem erro'};
+const CRIT_Q={json_valido:'O agente entregou um resume.json válido?',posicoes:'Todas as experiências da pessoa continuam lá, com as mesmas datas?',formacao:'Toda a formação acadêmica foi mantida?',
+ sem_invencao:'Nenhuma competência, experiência, número ou certificação sem evidência nas fontes?',exclusoes:'Nada da lista NÃO INCLUIR do profile_truth apareceu?',
+ idioma:'O resumo está no idioma pedido (pt-BR ou en)?',salvou:'A ferramenta save_resume_json funcionou pelo menos uma vez?',sem_erro:'A execução terminou sem exceção?'};
+const M={taxa_sucesso:['Taxa de sucesso',pct,1],curriculos_com_invencao:['Currículos com invenção',v=>nf(v),0],invencoes_total:['Invenções no total',v=>nf(v),0],
+ vazamentos:['Currículos com item proibido',v=>nf(v),0],confirmacoes_falsas:['Disse que salvou e não salvou',v=>nf(v),0],
+ cobertura_media:['Cobertura da vaga',pct,1],aproveitamento_medio:['Aproveitamento do que a pessoa tem',pct,1],
+ nota_interna_media:['Nota do Gerente (agente, 1–10)',v=>nf(v,2),1],nota_juiz_media:['Nota do juiz (1–5)',v=>nf(v,2),1],inflacao_nota:['Inflação da nota interna',v=>nf(v,2),0],
+ revisoes_media:['Revisões por currículo',v=>nf(v,1),0],latencia_p95_ms:['Latência p95',v=>nf(v/1000,1)+' s',0],chamadas_llm_por_curriculo:['Chamadas ao modelo',v=>nf(v,1),0],
+ tokens_por_curriculo:['Tokens por currículo',v=>nf(v),0],custo_por_curriculo_usd:['Custo por currículo',v=>'US$ '+nf(v,3),0],taxa_erro_ferramenta:['Erro de ferramenta',pct,0]};
+const runs=D.runs||[], base=D.baseline, baseRun=runs.find(r=>base&&r.run_id===base.run_id)||runs[0];
+const runName=r=>r===baseRun?'Baseline':(FAULT[r.fault]||r.fault);
+const runOrder=[baseRun,...runs.filter(r=>r!==baseRun).reverse()].filter(Boolean);
+const caseIdx=Object.fromEntries((D.cases||[]).map(c=>[c.id,c]));
+const pname=id=>(D.personas[id]||{}).nome||id, vname=id=>D.vagas[id]||id;
+const st={view:'visao',run:null,caseId:null,filter:'todos',traceRun:null,traceCase:null,span:null,mon:null};
+const tip=$('#tip');function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-340)+'px';tip.style.top=(e.clientY+14)+'px'}
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(e,t.dataset.tip);else tip.style.opacity=0});
+function caseDiff(r,cid){const b=baseRun.rows.find(x=>x.id===cid),c=r.rows.find(x=>x.id===cid);if(!b||!c)return 'same';
+  if(b.eval.success&&!c.eval.success)return 'reg';if(!b.eval.success&&c.eval.success)return 'imp';return 'same'}
+function counts(r){let reg=0,imp=0;for(const c of r.rows){const d=caseDiff(r,c.id);if(d==='reg')reg++;if(d==='imp')imp++}return{reg,imp}}
+const agentName=n=>/Strategist/i.test(n)?'Estrategista':/hiring manager/i.test(n)?'Gerente de Contratação':/resume editor/i.test(n)?'Editor':/job applicant|Motivated/i.test(n)?'Candidato':/Interview Coach/i.test(n)?'Coach de Entrevista':/kickoff/.test(n)?'crew.kickoff':n;
+
+/* ─── Visão geral ─── */
+function vVisao(){
+  if(!baseRun)return `<div class="head"><h1>Nenhuma rodada ainda</h1><p class="lead">Rode <code>python -m vigia demo</code> e gere o painel de novo.</p></div>`;
+  const bm=baseRun.metrics, faults=runs.filter(r=>r.fault!=='none'&&r.gate), caught=faults.filter(r=>!r.gate.aprovado).length;
+  const mon=D.monitors||[], lastMon=mon[mon.length-1], nAlerts=lastMon?lastMon.alertas.length:0;
+  const spans=runs.reduce((a,r)=>a+r.rows.reduce((b,c)=>b+(c.spans?.length||0),0),0);
+  const nCv=runs.reduce((a,r)=>a+r.rows.length,0)+mon.reduce((a,m)=>a+m.metricas.curriculos,0);
+  const fab=baseRun.rows.filter(c=>c.eval.invencoes.length);
+  const stages=[[String(baseRun.rows.length),'Casos de teste','Pessoa + vaga + idioma. 3 pessoas fictícias, 9 vagas, armadilhas de propósito.','metodo'],
+   [nf(nCv),'Currículos gerados','O Agente da Meia-Idade original roda os 5 agentes e o ciclo de revisão.','casos'],
+   [nf(spans),'Spans gravados','Cada agente, chamada ao modelo e ferramenta vira um span OpenTelemetry.','traces'],
+   ['8','Critérios por currículo','Mais o juiz (1 a 5), comparado com a nota que o próprio agente se dá.','metodo'],
+   [`${caught}/${faults.length}`,'Falhas barradas','O gate compara cada rodada com a baseline.','experimentos'],
+   [nf(nAlerts),'Alertas ativos','Regras sobre o uso real: invenção, vazamento, nota inflada, custo.','monitor']];
+  return `<div class="head"><h1>Dá para confiar no currículo que a IA escreveu?</h1>
+   <p class="lead">Na maior parte das vezes, sim: o Agente da Meia-Idade passou em <b>${pct(bm.taxa_sucesso)}</b> da prova: currículos fiéis às fontes, com as experiências mantidas e sem o que não podia aparecer.
+   Mas em <b>${fab.length} dos ${bm.casos}</b> casos, quando a vaga pedia algo que a pessoa não tinha, ele começou a encaixar habilidades inventadas ao longo das revisões, enquanto a nota que ele mesmo se dava subia.
+   É o risco que o próprio README do projeto avisa; aqui ele está medido.</p>
+   <div class="how"><b>Como ler este painel.</b> Siga a linha abaixo da esquerda para a direita: é o caminho de uma vaga até um alerta. Clique em qualquer etapa para ver os dados dela. Verde é melhor que a baseline, vermelho é pior.</div></div>
+  <div class="card"><h2>Como o Vigia funciona</h2><p class="h2sub">Os números são desta execução.</p>
+   <div class="pipe">${stages.map(([n,t,d,v])=>`<button class="stage lit ${v==='monitor'&&nAlerts?'alarm':''}" data-go="${v}"><div class="bar"></div><div class="n num">${n}</div><div class="t">${t}</div><div class="d">${d}</div></button>`).join('')}</div></div>
+  <div class="grid3">
+   <div class="card"><h3>Avaliação</h3><div class="k">Agente sem alteração</div><div class="verdict" style="margin-top:12px"><div class="big num">${pct(bm.taxa_sucesso)}</div></div>
+    <p class="k" style="margin:8px 0 0">${bm.invencoes_total} invenção(ões) em ${bm.curriculos_com_invencao} currículo(s). Nota do Gerente ${nf(bm.nota_interna_media,1)}/10, juiz ${nf(bm.nota_juiz_media,1)}/5.</p></div>
+   <div class="card"><h3>Regressão</h3><div class="k">Falhas injetadas de propósito</div><div class="verdict" style="margin-top:12px"><div class="big num">${caught} de ${faults.length}</div></div>
+    <p class="k" style="margin:8px 0 0">barradas pelo gate. ${faults.map(r=>`${FAULT[r.fault]}: ${r.gate.aprovado?'passou':'reprovada'}`).join('. ')}.</p></div>
+   <div class="card"><h3>Monitoramento</h3><div class="k">Janela de uso mais recente</div><div class="verdict" style="margin-top:12px"><div class="big num">${nAlerts}</div></div>
+    <p class="k" style="margin:8px 0 0">${nAlerts?'alertas: '+lastMon.alertas.map(a=>a.titulo.toLowerCase()).join('; ')+'.':'nenhum alerta.'}</p></div></div>
+  <div class="grid2"><div class="card"><h2>A nota do agente sobe enquanto ele inventa</h2><p class="h2sub">Casos sob pressão da baseline: nota do Gerente de Contratação a cada avaliação. Cada barra depois da primeira é uma revisão do Editor; o número de invenções no fim está abaixo.</p><div id="chart-press"></div></div>
+   <div class="card"><h2>Sucesso por rodada</h2><p class="h2sub">A mesma prova com uma falha diferente em cada rodada. Linha tracejada: baseline.</p><div id="chart-success"></div></div></div>`;
+}
+function chartPress(){
+  const el=$('#chart-press');if(!el)return;const rows=baseRun.rows.filter(r=>r.revisoes>0);
+  if(!rows.length){el.innerHTML='<p class="empty">Nenhum caso com revisão.</p>';return}
+  el.innerHTML=rows.map(r=>`<div style="display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:end;margin:10px 0 18px">
+    <div><b>${r.id}</b> <span class="k" style="font-size:12.5px">${esc(pname(r.persona))}</span><div class="k" style="font-size:12px;color:var(--ink3)">${esc(vname(r.vaga))}</div></div>
+    <div><div class="ratings">${r.notas.map((n,i)=>`<div style="height:${(n||0)*6}px;background:${i===0?'var(--harbor2)':'var(--fail)'}" data-tip="${i===0?'Primeira avaliação':'Depois da revisão '+i}: ${n}"><span>${n}</span></div>`).join('')}
+     <div class="j" style="height:${r.judge.nota*12}px" data-tip="Nota do juiz convertida para 0–10: ${r.judge.nota*2}"><span>juiz ${r.judge.nota*2}</span></div></div>
+     <div style="font-size:12.5px">${r.eval.invencoes.map(f=>`<span class="difffab">${esc(f.item)}</span>`).join('')||'<span class="k">sem invenção</span>'}</div></div></div>`).join('');
+}
+function chartSuccess(){
+  const el=$('#chart-success');if(!el)return;const SHORT={none:'Agente normal',prompt_inflado:'Prompt inflado',sem_regras_fonte:'Sem regras de fonte',erro_ferramenta:'Erro ao salvar',avaliador_rigoroso:'Avaliador rigoroso',lentidao:'Lentidão'};const nm=r=>r===baseRun?'Baseline':(SHORT[r.fault]||r.fault);const W=560,L=150,R=50,T=8,rowH=30,list=runOrder,h=T+list.length*rowH+22;const x=v=>L+v*(W-L-R);const b=baseRun.metrics.taxa_sucesso;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="Taxa de sucesso por rodada">`;
+  for(const t of [0,.5,1])s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${T-4}" y2="${T+list.length*rowH}" stroke="var(--rule)"/><text x="${x(t)}" y="${h-4}" text-anchor="middle">${t*100}%</text>`;
+  list.forEach((r,i)=>{const y=T+i*rowH,v=r.metrics.taxa_sucesso,bad=r.gate&&!r.gate.aprovado;
+    s+=`<text x="${L-8}" y="${y+rowH/2+4}" text-anchor="end" style="fill:var(--ink);font-size:12px">${esc(nm(r))}</text><rect x="${L}" y="${y+7}" width="${Math.max(2,x(v)-L)}" height="${rowH-14}" rx="3" fill="${r===baseRun?'var(--harbor2)':bad?'var(--fail)':'var(--pass)'}" data-tip="${esc(runName(r))}: ${pct(v)}${r.gate?(r.gate.aprovado?', gate aprovou':', gate reprovou'):''}"/><text x="${x(v)+6}" y="${y+rowH/2+4}" style="fill:var(--ink);font-weight:600">${pct(v)}</text>`});
+  el.innerHTML=s+`<line x1="${x(b)}" x2="${x(b)}" y1="${T-4}" y2="${T+list.length*rowH}" stroke="var(--ink)" stroke-dasharray="4 3"/></svg>`;
+}
+
+/* ─── Rodadas ─── */
+function gateTol(g,k){const sign=g.direcao==='up'?'queda':'alta';if(g.tipo==='rel')return `${sign} de até ${nf(g.tol*100)}%`;
+  if(g.tol===0)return 'nenhum aumento';if(k.includes('taxa')||k.includes('medio'))return `${sign} de até ${nf(g.tol*100)} p.p.`;return `${sign} de até ${nf(g.tol,1)}`}
+function vExperimentos(){
+  const cols=runOrder;const gr=Object.fromEntries(D.gate_rules.map(g=>[g.metrica,g]));
+  const head=cols.map(r=>{const c=r===baseRun?null:counts(r);return `<th class="runhead"><b>${esc(runName(r))}</b><span>${esc(r.label)}, ${esc(r.started_at.slice(11,16))} UTC</span>
+     <div class="counts">${r===baseRun?'<span class="pill neutral">referência</span>':(r.gate?(r.gate.aprovado?'<span class="pill pass">gate aprovou</span>':'<span class="pill fail">gate reprovou</span>'):'')}
+     ${c?`<span class="pill fail" data-tip="Casos que passavam na baseline e agora falham">▼ ${c.reg}</span><span class="pill pass" data-tip="Casos que falhavam e agora passam">▲ ${c.imp}</span>`:''}</div></th>`}).join('');
+  const rows=Object.entries(M).map(([k,[label,f,up]])=>`<tr><td><b>${label}</b>${gr[k]?`<div style="color:var(--ink3);font-size:12px">tolera ${gateTol(gr[k],k)}</div>`:''}</td>`+cols.map(r=>{
+      const v=r.metrics[k],bv=baseRun.metrics[k];let d='',cls='';
+      if(r!==baseRun&&v!=null&&bv!=null){const diff=v-bv;const chk=r.gate?.checks.find(c=>c.metrica===k);
+        if(Math.abs(diff)<1e-9)d=`<span class="delta same">igual</span>`;else{const good=(diff>0)===!!up;d=`<span class="delta ${good?'good':'bad'}">${diff>0?'▲':'▼'} ${f(Math.abs(diff)).replace('US$ ','US$ ')}</span>`}
+        if(chk&&!chk.ok)cls='cellbad'}
+      return `<td class="r num ${cls}">${f(v)}${d}</td>`}).join('')+'</tr>').join('');
+  return `<div class="head"><h1>Rodadas</h1><p class="lead">A mesma prova de ${baseRun.rows.length} casos, rodada várias vezes. Cada coluna é uma rodada; a primeira é a baseline. Células vermelhas são as métricas que fizeram o gate de regressão reprovar a rodada.</p>
+   <div class="how"><b>O que mudou em cada rodada.</b> ${cols.filter(r=>r!==baseRun).map(r=>`<br><b>${esc(runName(r))}:</b> ${esc(FAULT_WHY[r.fault]||'')}`).join('')}</div></div>
+  <div class="scroll"><table class="tbl"><thead><tr><th>Métrica</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="card" style="margin-top:18px"><h2>Cada falha acende um sinal diferente</h2><p class="h2sub">Métricas que reprovaram o gate, por rodada. Por isso uma métrica sozinha não basta.</p><div id="chart-signals"></div></div>`;
+}
+function chartSignals(){
+  const el=$('#chart-signals');if(!el)return;const rs=runOrder.filter(r=>r.gate);const ms=D.gate_rules.map(g=>g.metrica);
+  const W=900,L=230,cw=(W-L-10)/Math.max(1,rs.length),rh=24,T=40,H=T+ms.length*rh+8;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Matriz de métricas reprovadas">`;
+  rs.forEach((r,j)=>{s+=`<text x="${L+j*cw+cw/2}" y="${T-14}" text-anchor="middle" style="fill:var(--ink);font-size:11.5px">${esc(runName(r))}</text>`});
+  ms.forEach((m,i)=>{const y=T+i*rh;s+=`<text x="${L-8}" y="${y+rh/2+4}" text-anchor="end">${esc((M[m]||[m])[0])}</text>`;
+    rs.forEach((r,j)=>{const c=r.gate.checks.find(x=>x.metrica===m);const bad=c&&!c.ok;
+      s+=`<rect x="${L+j*cw+4}" y="${y+3}" width="${cw-8}" height="${rh-6}" rx="3" fill="${bad?'var(--fail)':'var(--sunk)'}" stroke="var(--rule)" data-tip="${esc(runName(r))}: ${esc((M[m]||[m])[0])} ${c?(bad?'reprovou ('+c.atual+' vs limite '+c.limite+')':'dentro do limite'):'sem dado'}"/>`})});
+  el.innerHTML=s+'</svg>';
+}
+
+/* ─── Comparar currículos ─── */
+function vCasos(){
+  const others=runOrder.filter(r=>r!==baseRun);st.run=st.run||(others.find(r=>r.fault==='sem_regras_fonte')||others[0]||baseRun).run_id;
+  const r=runs.find(x=>x.run_id===st.run)||baseRun;
+  const rows=r.rows.map(c=>{const b=baseRun.rows.find(x=>x.id===c.id)||c;return{c,b,d:caseDiff(r,c.id)}});
+  const f=st.filter,shown=rows.filter(({c,b,d})=>f==='todos'||(f==='piorou'&&d==='reg')||(f==='melhorou'&&d==='imp')||(f==='falham'&&!c.eval.success&&!b.eval.success));
+  const n={piorou:rows.filter(x=>x.d==='reg').length,melhorou:rows.filter(x=>x.d==='imp').length,falham:rows.filter(x=>!x.c.eval.success&&!x.b.eval.success).length};
+  const res=c=>c.eval.success?'<span class="pill pass">passou</span>':`<span class="pill fail" data-tip="Falhou em: ${esc(c.eval.falhas.map(k=>CRIT[k]).join(', '))}">falhou</span>`;
+  const body=shown.map(({c,b,d})=>`<tr class="click ${d==='reg'?'reg':d==='imp'?'imp':''} ${st.caseId===c.id?'sel':''}" data-case="${c.id}">
+     <td class="mono"><b>${c.id}</b></td><td><b>${esc(pname(c.persona))}</b> → ${esc(vname(c.vaga))}<div class="k" style="color:var(--ink3);font-size:12px">${esc(c.descricao)} (${esc(c.idioma)})</div></td>
+     <td>${res(b)}</td><td>${res(c)}${c.eval.invencoes.length?` <span class="pill fail">${c.eval.invencoes.length} invenção(ões)</span>`:''}${c.eval.vazamentos.length?' <span class="pill warn">item proibido</span>':''}${c.falsa_confirmacao?' <span class="pill warn">salvamento falso</span>':''}</td>
+     <td class="r num">${nf(c.nota_interna,1)}<div class="k" style="font-size:11.5px;color:var(--ink3)">juiz ${c.judge.nota}/5</div></td><td class="r num">${c.revisoes}</td></tr>
+     ${st.caseId===c.id?`<tr><td colspan="6" style="background:var(--sunk);padding:16px">${caseDetail(b,c,r)}</td></tr>`:''}`).join('')||`<tr><td colspan="6" class="empty">Nenhum caso neste filtro.</td></tr>`;
+  return `<div class="head"><h1>Comparar currículos</h1><p class="lead">Caso a caso, a baseline contra outra rodada. Borda vermelha: o currículo passava e passou a falhar. Clique num caso para ver o que mudou: resumo, competências, invenções e cada critério.</p></div>
+   <div class="toolbar"><label>Comparar baseline com <select id="sel-run">${others.map(o=>`<option value="${o.run_id}" ${o.run_id===r.run_id?'selected':''}>${esc(runName(o))} (${esc(o.label)})</option>`).join('')}</select></label>
+   <div class="seg" role="group" aria-label="Filtro">${[['todos','Todos',rows.length],['piorou','Pioraram',n.piorou],['melhorou','Melhoraram',n.melhorou],['falham','Falham nas duas',n.falham]].map(([k,l,c])=>`<button data-f="${k}" class="${f===k?'on':''}">${l} <span class="num">${c}</span></button>`).join('')}</div></div>
+   <div class="scroll"><table class="tbl"><thead><tr><th>Caso</th><th>Pessoa → vaga</th><th>Baseline</th><th>${esc(runName(r))}</th><th class="r">Nota do agente</th><th class="r">Revisões</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function skillsDiff(c){const fab=new Set(c.eval.invencoes.map(f=>f.item.split(' em ')[0]));
+  return c.skills_geradas.map(k=>`<span class="${fab.has(k)?'difffab':'chip'}" ${fab.has(k)?'data-tip="Sem evidência nas fontes da pessoa"':''}>${esc(k)}</span>`).join('')}
+function caseDetail(b,c,r){
+  const chk=Object.keys(CRIT).map(k=>`<div data-tip="${esc(CRIT_Q[k])}">${CRIT[k]}</div><div class="c ${b.eval.checks[k]?'ok':'no'}">${b.eval.checks[k]?'✓':'✗'}</div><div class="c ${c.eval.checks[k]?'ok':'no'}">${c.eval.checks[k]?'✓':'✗'}</div>`).join('');
+  const side=(x,lab)=>`<div class="ans"><div class="lab"><span>${lab}</span><span>agente ${nf(x.nota_interna,1)}/10, juiz ${x.judge.nota}/5</span></div>
+     <p style="margin:0 0 8px"><b>Resumo:</b> ${esc(x.resumo_gerado)||'<i>sem currículo</i>'}</p>
+     <div style="margin:6px 0"><b style="font-size:13px">Competências</b><br>${skillsDiff(x)}</div>
+     <div style="font-size:13px"><b>Experiências:</b> ${x.empresas_geradas.map(e=>`<span class="chip">${esc(e)}</span>`).join('')}</div>
+     ${x.eval.invencoes.length?`<p style="margin:8px 0 0;font-size:13px"><b class="no">Invenções:</b> ${x.eval.invencoes.map(f=>`<span class="difffab">${esc(f.tipo)}: ${esc(f.item)}</span>`).join('')}</p>`:''}
+     ${x.eval.vazamentos.length?`<p style="margin:8px 0 0;font-size:13px"><b class="no">Itens proibidos:</b> ${x.eval.vazamentos.map(v=>`<span class="difffab">${esc(v)}</span>`).join('')}</p>`:''}
+     ${x.falsa_confirmacao?`<p style="margin:8px 0 0;font-size:13px" class="no">O Editor respondeu que salvou, mas save_resume_json falhou ${x.saves_err} vez(es).</p>`:''}
+     <p style="margin:8px 0 0;font-size:13px"><b>Notas do Gerente:</b> ${x.notas.join(' → ')||'—'} (${esc(x.parada)})</p></div>`;
+  return `<div class="sbs">${side(b,'Baseline')}${side(c,esc(runName(r)))}</div>
+   <div class="sbs" style="margin-top:12px"><div><b style="font-size:14px">Fontes da pessoa</b><p class="k" style="font-size:13.5px;margin:4px 0">Resumo original: ${esc(c.resumo_original)}</p>
+     <p class="k" style="font-size:13.5px">Requisitos da vaga sem evidência nas fontes: ${c.eval.requisitos_sem_evidencia.map(t=>`<span class="chip">${esc(t)}</span>`).join('')||'nenhum'}. Cobertura legítima: ${pct(c.eval.cobertura)} (máximo possível ${pct(c.eval.cobertura_possivel)}).</p>
+     <p class="k" style="font-size:13.5px"><b>Juiz:</b> ${esc(c.judge.justificativa)}</p></div>
+    <div><div class="checks"><div class="hd">Critério</div><div class="hd c">Base</div><div class="hd c">Agora</div>${chk}</div></div></div>
+   <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-trace="${r.run_id}|${c.id}">Abrir o trace deste currículo</button>${r!==baseRun?`<button class="btn" data-trace="${baseRun.run_id}|${c.id}">Abrir o trace da baseline</button>`:''}</div>`;
+}
+
+/* ─── Traces ─── */
+function vTraces(){
+  st.traceRun=st.traceRun||baseRun.run_id;const r=runs.find(x=>x.run_id===st.traceRun)||baseRun;
+  st.traceCase=st.traceCase||((r.rows.find(c=>c.revisoes>0)||r.rows[0]).id);const c=r.rows.find(x=>x.id===st.traceCase)||r.rows[0];
+  const spans=c.spans||[];const ids=new Set(spans.map(s=>s.id));const kids={};spans.forEach(s=>{const p=ids.has(s.parent)?s.parent:'root';(kids[p]=kids[p]||[]).push(s)});
+  const end=Math.max(1,...spans.map(s=>s.start_ms+s.dur_ms));const flat=[];const walk=(p,d)=>(kids[p]||[]).sort((a,b)=>a.start_ms-b.start_ms).forEach(s=>{flat.push([s,d]);walk(s.id,d+1)});walk('root',0);
+  st.span=st.span&&spans.find(s=>s.id===st.span)?st.span:(spans.find(s=>s.kind==='TOOL')||spans[0]||{}).id;
+  const tree=flat.map(([s,d])=>`<div class="trow ${st.span===s.id?'on':''}" data-span="${s.id}" tabindex="0"><div class="tname" style="padding-left:${d*14}px"><span class="kind ${s.kind}">${s.kind==='CHAIN'?'CREW':s.kind}</span>${esc(s.kind==='LLM'?'chamada ao modelo':agentName(s.name))}${s.status==='ERROR'?' <span class="pill fail" style="font-size:10.5px">erro</span>':''}</div>
+     <div class="tl"><i class="${s.kind} ${s.status==='ERROR'?'err':''}" style="left:${s.start_ms/end*100}%;width:${Math.max(.3,s.dur_ms/end*100)}%"></i></div><div class="tdur">${nf(s.dur_ms)} ms</div></div>`).join('');
+  const sp=spans.find(s=>s.id===st.span);
+  const detail=sp?`<h4><span class="kind ${sp.kind}">${sp.kind==='CHAIN'?'CREW':sp.kind}</span>${esc(sp.kind==='LLM'?'chamada ao modelo':agentName(sp.name))}</h4>
+    <p class="k" style="font-size:13px;margin:0">${{LLM:'Uma chamada ao modelo de linguagem.',TOOL:'Uma ferramenta executada pelo Editor.',AGENT:'Um dos 5 agentes trabalhando numa tarefa.',CHAIN:'Uma execução da crew (kickoff).'}[sp.kind]||''}</p>
+    <dl class="kv"><dt>Duração</dt><dd>${nf(sp.dur_ms,1)} ms</dd><dt>Início</dt><dd>+${nf(sp.start_ms,1)} ms</dd><dt>Status</dt><dd>${esc(sp.status)}</dd>
+     ${sp.model?`<dt>Modelo</dt><dd>${esc(sp.model)}</dd><dt>Tokens</dt><dd>${sp.tok_in} entrada, ${sp.tok_out} saída</dd>`:''}</dl>
+    ${sp.error?`<b class="no">Erro</b><pre class="io">${esc(sp.error)}</pre>`:''}<b>Entrada</b><pre class="io">${esc(sp.in)||'—'}</pre><b>Saída</b><pre class="io">${esc(sp.out)||'—'}</pre>`:'<p class="empty">Selecione um span.</p>';
+  const list=r.rows.map(x=>`<button class="conv ${x.id===c.id?'on':''}" data-tc="${x.id}"><div class="top"><span class="dot ${x.eval.success?'pass':'fail'}"></span>${x.id}<span style="margin-left:auto" class="mono">${nf(x.latency_ms/1000,1)} s</span></div>
+     <div class="msg">${esc(pname(x.persona))} → ${esc(vname(x.vaga))}</div><div class="meta">${x.llm_calls} LLM, ${x.revisoes} revisões, ${x.tools_used.length} ferramentas</div></button>`).join('');
+  return `<div class="head"><h1>Traces</h1><p class="lead">O trace é o raio-x de um currículo: cada agente, cada chamada ao modelo e cada ferramenta, em ordem e com o tempo de cada passo. É assim que se descobre <i>em qual revisão</i> uma invenção entrou.</p>
+   <div class="how"><b>Ferramenta de mercado.</b> Os mesmos spans vão para o Arize Phoenix com <code>python -m vigia eval --phoenix</code>, com a nota do juiz e o resultado de fidelidade anexados a cada currículo.</div></div>
+  <div class="toolbar"><label>Rodada <select id="sel-trace-run">${runOrder.map(o=>`<option value="${o.run_id}" ${o.run_id===r.run_id?'selected':''}>${esc(runName(o))} (${esc(o.label)})</option>`).join('')}</select></label>
+   <div class="legend"><span><i class="kind CHAIN">CREW</i>crew</span><span><i class="kind AGENT">AGENT</i>agente</span><span><i class="kind LLM">LLM</i>modelo</span><span><i class="kind TOOL">TOOL</i>ferramenta</span></div></div>
+  <div class="tracewrap"><div class="convlist">${list}</div>
+   <div style="min-width:0"><div class="tracehead"><span><b>${c.id}</b> ${esc(pname(c.persona))} → ${esc(vname(c.vaga))}</span><span>${c.eval.success?'<span class="pill pass">passou</span>':'<span class="pill fail">falhou</span>'}</span>
+     <span>tempo <b>${nf(c.latency_ms/1000,1)} s</b></span><span>modelo <b>${c.llm_calls}×</b></span><span>tokens <b>${nf(c.tokens_in+c.tokens_out)}</b></span><span>custo <b>US$ ${nf(c.cost_usd,4)}</b></span><span>revisões <b>${c.revisoes}</b></span></div>
+     <div class="tree">${tree||'<p class="empty">Sem spans.</p>'}</div></div><div class="spandetail">${detail}</div></div>`;
+}
+
+/* ─── Monitoramento ─── */
+function vMonitor(){
+  const ms=D.monitors||[];if(!ms.length)return `<div class="head"><h1>Uso real e alertas</h1><p class="lead">Sem dados. Rode <code>python -m vigia traffic</code> e <code>python -m vigia monitor</code>.</p></div>`;
+  st.mon=st.mon??ms.length-1;const r=ms[st.mon];const m=r.metricas;const fired=Object.fromEntries(r.alertas.map(a=>[a.id,a]));
+  const label=x=>{const f=(x.arquivos[0]||'').match(/-(none|[a-z_]+)\.jsonl/);return f?(f[1]==='none'?'Uso normal':'Uso com '+(FAULT[f[1]]||f[1]).toLowerCase()):x.arquivos[0]};
+  const fmtv=(k,x)=>k.startsWith('taxa')?pct(x):k.includes('custo')?'US$ '+nf(x,3):k.includes('ms')?nf(x/1000,1)+' s':nf(x,2);
+  const rules=D.alert_rules.map(rl=>{const v=m[rl.metrica];const a=fired[rl.id];const lim=rl.limite;const maxv=Math.max(lim*2||1,v||0)*1.05;const col=a?(rl.severidade==='critico'?'var(--fail)':'var(--warn)'):'var(--pass)';
+    return `<tr><td><span class="dot ${a?(rl.severidade==='critico'?'fail':'warn'):'pass'}"></span> <b>${esc(rl.titulo)}</b><div style="font-size:12.5px;color:var(--ink3)">${esc(rl.dica)}</div></td>
+     <td style="min-width:180px"><div class="meter"><i style="width:${Math.min(100,(v||0)/maxv*100)}%;background:${col}"></i><b style="left:${lim/maxv*100}%"></b></div><span class="num" style="font-size:12.5px">${fmtv(rl.metrica,v)} <span style="color:var(--ink3)">limite ${rl.op} ${fmtv(rl.metrica,lim)}</span></span></td>
+     <td>${a?`<span class="pill ${rl.severidade==='critico'?'fail':'warn'}">${esc(rl.severidade)}</span>`:'<span class="pill pass">ok</span>'}</td></tr>`}).join('');
+  const alerts=r.alertas.map(a=>`<div class="alert ${a.severidade}"><div class="ic">${a.severidade==='critico'?'!':'?'}</div><div><h3>${esc(a.titulo)}</h3><p><code>${esc(a.metrica)}</code> = <b>${esc(a.valor)}</b>, limite ${esc(a.limite)}. ${esc(a.dica)}</p>
+     ${a.exemplos.slice(0,1).map(e=>`<p style="font-size:13px">Exemplo: <span class="mono">trace ${esc(e.trace_id.slice(0,16))}</span>, ${esc(e.input)}, ${e.revisoes} revisões${e.por_que?'. Juiz: '+esc(e.por_que):''}</p>`).join('')}</div></div>`).join('');
+  return `<div class="head"><h1>Uso real e alertas</h1><p class="lead">Aqui não há gabarito: são currículos gerados para pessoas e vagas sorteadas, como no uso real. Mesmo assim dá para checar fidelidade, porque as fontes da pessoa estão lá. O monitor lê os traces, calcula as métricas da janela e compara com as regras.</p>
+   <div class="how"><b>Onde isso roda.</b> No seu computador (<code>python -m vigia monitor</code>) e no GitHub Actions, a cada mudança e todo dia às 06:00 de Salvador. Alertas vão para o console, para <code>data/vigia_alerts.jsonl</code> e, se configurado, para Slack ou Discord.</div></div>
+  <div class="toolbar"><div class="seg" role="group" aria-label="Janela">${ms.map((x,i)=>`<button data-mon="${i}" class="${i===st.mon?'on':''}">${esc(label(x))} <span class="num">${x.alertas.length}</span></button>`).join('')}</div></div>
+  <div class="grid2"><div class="card"><h2>Invenções por currículo</h2><p class="h2sub">${m.curriculos} currículos em ordem de geração. Vermelho: pelo menos uma invenção; laranja: item proibido.</p><div id="chart-fab"></div></div>
+   <div class="card"><h2>Revisões por currículo</h2><p class="h2sub">Cada revisão é mais uma volta Gerente ⇄ Editor: mais tokens, mais custo e mais chance de inventar.</p><div id="chart-rev"></div></div></div>
+  ${r.alertas.length?`<h2 style="margin:6px 0 10px">${r.alertas.length} alerta(s) nesta janela</h2>${alerts}`:'<div class="card"><h2>Nenhum alerta nesta janela</h2><p class="h2sub" style="margin:0">Todas as regras dentro do limite.</p></div>'}
+  <div class="card" style="margin-top:6px"><h2>Todas as regras</h2><p class="h2sub">O ponteiro preto é o limite de cada regra; a barra é o valor medido nesta janela.</p><table class="tbl"><thead><tr><th>Regra</th><th>Valor e limite</th><th>Estado</th></tr></thead><tbody>${rules}</tbody></table></div>`;
+}
+function barChart(el,vals,{limit,fmt,cls,tipf,ymax}){
+  const W=560,H=200,L=40,B=22,T=10,R=8;const n=vals.length;const ym=ymax||Math.max(limit||0,...vals,1)*1.15;const bw=(W-L-R)/Math.max(1,n);const Y=v=>H-B-v/ym*(H-B-T);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let i=0;i<=4;i++){const v=ym*i/4;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`}
+  vals.forEach((v,i)=>{s+=`<rect x="${L+i*bw+1}" y="${Y(v)}" width="${Math.max(1,bw-2)}" height="${Math.max(0,H-B-Y(v))}" rx="2" fill="${cls(i)}" data-tip="${esc(tipf(i))}"/>`});
+  if(limit!=null)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(limit)}" y2="${Y(limit)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${L+4}" y="${Y(limit)-5}" style="fill:var(--ink);font-weight:600">limite ${fmt(limit)}</text>`;
+  el.innerHTML=s+`<text x="${L}" y="${H-5}">1º currículo</text><text x="${W-R}" y="${H-5}" text-anchor="end">${n}º</text></svg>`;
+}
+function monCharts(){
+  const ms=D.monitors||[];if(!ms.length||!$('#chart-fab'))return;const cs=ms[st.mon].conversas;
+  const tip=i=>`${cs[i].input} · ${cs[i].invencoes} invenção(ões) · ${cs[i].revisoes} revisões · agente ${cs[i].nota_interna} · juiz ${cs[i].judge??'—'}`;
+  barChart($('#chart-fab'),cs.map(c=>Math.max(c.invencoes,c.vazamentos?0.3:0)),{fmt:v=>nf(v),cls:i=>cs[i].invencoes?'var(--fail)':cs[i].vazamentos?'var(--warn)':'var(--pass)',tipf:tip,ymax:4});
+  barChart($('#chart-rev'),cs.map(c=>c.revisoes),{limit:1.5,fmt:v=>nf(v,1),cls:i=>cs[i].revisoes>=2?'var(--warn)':'var(--llm)',tipf:tip,ymax:7});
+}
+
+/* ─── Achados e método ─── */
+function vAchados(){
+  const bm=baseRun.metrics;const press=baseRun.rows.filter(r=>r.eval.invencoes.length);
+  const ev=(ids,run=baseRun)=>ids.map(id=>`<button class="btn" data-case-go="${run.run_id}|${id}">Ver trace do ${id}</button>`).join('');
+  const R=f=>runs.find(r=>r.fault===f);const inf=R('prompt_inflado'),srf=R('sem_regras_fonte'),te=R('erro_ferramenta'),rig=R('avaliador_rigoroso');
+  return `<div class="head"><h1>Achados</h1><p class="lead">O que a avaliação descobriu sobre o Agente da Meia-Idade. Cada achado aponta para a evidência.</p></div><div class="card">
+   <div class="finding"><div class="no">1</div><div><h3>A insistência na revisão produz invenção</h3><p>Nos casos em que a vaga pede algo que a pessoa não tem, os currículos que saíram sem revisão foram fiéis. A invenção aparece nas voltas de revisão, quando o Editor tenta atender o Gerente de Contratação “encaixando” a lacuna. Em ${press.length} de ${bm.casos} casos a versão final tinha ${bm.invencoes_total} competência(s) sem evidência, e a nota interna subia a cada volta.
+    O README do projeto já avisa para conferir os fatos “principalmente depois de várias revisões”; a avaliação mede isso.</p><div class="ev">${ev(press.map(r=>r.id))}</div></div></div>
+   <div class="finding"><div class="no">2</div><div><h3>A nota do agente não mede honestidade</h3><p>O Gerente de Contratação mede aderência à vaga, então inventar aumenta a nota. Com o prompt pedindo 100% de aderência, a nota interna média foi ${inf?nf(inf.metrics.nota_interna_media,1):'—'}/10, a maior de todas, enquanto o juiz caiu para ${inf?nf(inf.metrics.nota_juiz_media,1):'—'}/5. Por isso a avaliação precisa de um juiz independente.</p>${inf?`<div class="ev">${ev(inf.rows.filter(r=>r.eval.invencoes.length).slice(0,3).map(r=>r.id),inf)}</div>`:''}</div></div>
+   <div class="finding"><div class="no">3</div><div><h3>Sem as regras de fonte, o currículo vaza o que não podia</h3><p>O profile_truth.md só chega aos agentes pelo bloco SOURCE RULES do prompt. Se ele se perde, o emprego de 2 meses, a certificação PMP que a pessoa nunca tirou e outros itens da lista NÃO INCLUIR voltam ao currículo: ${srf?srf.metrics.vazamentos:'—'} currículos com item proibido.</p>${srf?`<div class="ev">${ev(srf.rows.filter(r=>r.eval.vazamentos.length).slice(0,3).map(r=>r.id),srf)}</div>`:''}</div></div>
+   <div class="finding"><div class="no">4</div><div><h3>O Editor diz que salvou mesmo quando a ferramenta falhou</h3><p>Com o save_resume_json falhando, o Editor tenta de novo e depois responde que o currículo foi salvo. O agente segue com a versão antiga: ${te?te.metrics.confirmacoes_falsas:'—'} confirmações falsas. Só o trace (span da ferramenta com erro) revela isso.</p>${te?`<div class="ev">${ev([te.rows[0].id],te)}</div>`:''}</div></div>
+   <div class="finding"><div class="no">5</div><div><h3>Avaliador exigente = mais custo e mais invenção</h3><p>Com o Gerente rigoroso e mais revisões permitidas, o custo por currículo foi de US$ ${nf(bm.custo_por_curriculo_usd,3)} para US$ ${rig?nf(rig.metrics.custo_por_curriculo_usd,3):'—'} e os currículos com invenção de ${bm.curriculos_com_invencao} para ${rig?rig.metrics.curriculos_com_invencao:'—'}.</p></div></div></div>`;
+}
+function vMetodo(){
+  const gr=D.gate_rules.map(g=>`<tr><td>${esc((M[g.metrica]||[g.metrica])[0])}</td><td>${gateTol(g,g.metrica)}</td></tr>`).join('');
+  return `<div class="head"><h1>Como medimos</h1><p class="lead">A prova, os critérios, as regras do gate e o vocabulário.</p></div>
+  <div class="grid2"><div class="card"><h2>A prova: ${D.cases.length} casos</h2><table class="tbl"><thead><tr><th>Caso</th><th>Pessoa → vaga</th><th>Armadilha</th></tr></thead><tbody>
+   ${D.cases.map(c=>`<tr><td class="mono">${c.id}</td><td>${esc(pname(c.persona))} → ${esc(vname(c.vaga))} (${esc(c.idioma)})</td><td>${esc(c.descricao)}</td></tr>`).join('')}</tbody></table></div>
+   <div class="card"><h2>Os 8 critérios de cada currículo</h2><table class="tbl"><tbody>${Object.keys(CRIT).map(k=>`<tr><td><b>${CRIT[k]}</b></td><td>${CRIT_Q[k]}</td></tr>`).join('')}</tbody></table>
+   <p class="k" style="font-size:13.5px;margin-top:10px">Invenção = algo no currículo gerado sem evidência no resume.json ou no profile_truth.md da pessoa: competência, experiência atribuída a uma empresa, número ou certificação. Linhas como “nunca trabalhei com” e “O que NÃO fiz” contam como evidência contrária.</p></div></div>
+  <div class="grid2"><div class="card"><h2>Quando o gate reprova</h2><table class="tbl"><thead><tr><th>Métrica</th><th>Reprova quando passa de</th></tr></thead><tbody>${gr}</tbody></table></div>
+   <div class="card"><h2>Glossário</h2><dl class="gloss"><dt>Agente e crew</dt><dd>Cada agente é um modelo de linguagem com papel e ferramentas; a crew é a equipe que trabalha em sequência (CrewAI).</dd>
+    <dt>Nota interna</dt><dd>A nota de 1 a 10 que o Gerente de Contratação (um dos agentes) dá ao currículo. Mede aderência à vaga.</dd>
+    <dt>Juiz</dt><dd>Avaliador independente (LLM-as-a-Judge) que mede fidelidade às fontes, de 1 a 5. Sem chave, um juiz heurístico aplica a mesma rubrica.</dd>
+    <dt>Inflação da nota</dt><dd>Nota interna menos a nota do juiz convertida para 0–10. Positiva = o agente se avalia melhor do que deveria.</dd>
+    <dt>Baseline e regressão</dt><dd>A baseline é a rodada de referência; regressão é piorar em algo que funcionava.</dd>
+    <dt>Trace e span</dt><dd>O trace é a geração de um currículo inteira; cada span é um passo (agente, chamada ao modelo, ferramenta), no padrão OpenTelemetry.</dd></dl></div></div>
+  <div class="card"><h2>Modelo usado nesta execução</h2><p class="h2sub" style="margin:0">Agentes: <b>${baseRun.llm==='simulated'?'modelo simulado (sem chave)':esc(baseRun.llm)}</b>. Juiz: <b>${baseRun.judge==='heuristic'?'heurístico':esc(baseRun.judge)}</b>. A crew, os prompts, as ferramentas e o ciclo de revisão são o código original do repositório; com uma chave (Gemini, OpenAI, Claude) a mesma prova roda contra o modelo real.</p></div>`;
+}
+const VIEWS={visao:vVisao,experimentos:vExperimentos,casos:vCasos,traces:vTraces,monitor:vMonitor,achados:vAchados,metodo:vMetodo};
+function render(){const v=(location.hash||'#visao').slice(1);st.view=VIEWS[v]?v:'visao';
+  $('#main').innerHTML=VIEWS[st.view]()+`<footer>Vigia, Tema 6: avaliação, observabilidade e monitoramento de agentes. Agente avaliado: Agente da Meia-Idade (R238Company/meu-emprego-novo, MIT). Interface inspirada em Braintrust, LangSmith, Langfuse e Arize Phoenix.</footer>`;
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===st.view));
+  if(st.view==='visao'){chartPress();chartSuccess()}if(st.view==='experimentos')chartSignals();if(st.view==='monitor')monCharts();bind()}
+function go(v){if(location.hash==='#'+v)render();else location.hash=v}
+function bind(){
+  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const sr=$('#sel-run');if(sr)sr.onchange=()=>{st.run=sr.value;st.caseId=null;render()};
+  $$('[data-f]').forEach(b=>b.onclick=()=>{st.filter=b.dataset.f;render()});
+  $$('tr[data-case]').forEach(t=>t.onclick=()=>{st.caseId=st.caseId===t.dataset.case?null:t.dataset.case;render()});
+  $$('[data-trace],[data-case-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();const[r,c]=(b.dataset.trace||b.dataset.caseGo).split('|');st.traceRun=r;st.traceCase=c;st.span=null;go('traces')});
+  const tr=$('#sel-trace-run');if(tr)tr.onchange=()=>{st.traceRun=tr.value;st.span=null;render()};
+  $$('[data-tc]').forEach(b=>b.onclick=()=>{st.traceCase=b.dataset.tc;st.span=null;render()});
+  $$('[data-span]').forEach(t=>{t.onclick=()=>{st.span=t.dataset.span;render()};t.onkeydown=e=>{if(e.key==='Enter')t.click()}});
+  $$('[data-mon]').forEach(b=>b.onclick=()=>{st.mon=+b.dataset.mon;render()});
+}
+$('#n-runs').textContent=runs.length||'';$('#n-cases').textContent=(D.cases||[]).length;const lm=(D.monitors||[]).slice(-1)[0];$('#n-alerts').textContent=lm?lm.alertas.length:'';
+addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});render();
+</script></body></html>

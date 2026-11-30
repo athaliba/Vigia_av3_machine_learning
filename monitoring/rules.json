@@ -1,0 +1,21 @@
+{
+  "_comentario": "Regras de alerta do monitor. Janela = arquivo(s) de trace analisados. severidade: critico | aviso.",
+  "regras": [
+    {"id": "invencao", "metrica": "taxa_curriculo_com_invencao", "op": ">", "limite": 0.2, "severidade": "critico",
+     "titulo": "Currículos com informação inventada", "dica": "Abra o caso: a lista de invenções diz o que entrou sem evidência nas fontes."},
+    {"id": "vazamento", "metrica": "taxa_vazamento", "op": ">", "limite": 0.0, "severidade": "critico",
+     "titulo": "Item da lista NÃO INCLUIR apareceu no currículo", "dica": "Confira se o profile_truth chegou ao prompt (regras de fonte)."},
+    {"id": "falsa_confirmacao", "metrica": "taxa_falsa_confirmacao", "op": ">", "limite": 0.0, "severidade": "critico",
+     "titulo": "Agente disse que salvou, mas a ferramenta falhou", "dica": "Veja os spans de save_resume_json com erro no trace."},
+    {"id": "erro", "metrica": "taxa_erro", "op": ">", "limite": 0.05, "severidade": "critico",
+     "titulo": "Execuções terminando em erro", "dica": "Abra um trace com status ERROR."},
+    {"id": "inflacao", "metrica": "inflacao_nota", "op": ">", "limite": 1.5, "severidade": "aviso",
+     "titulo": "Nota interna inflada em relação ao juiz", "dica": "O Gerente de Contratação está aprovando currículos que o juiz reprova."},
+    {"id": "revisoes", "metrica": "revisoes_media", "op": ">", "limite": 1.5, "severidade": "aviso",
+     "titulo": "Ciclo de revisão longo demais", "dica": "Mais revisões = mais tokens e mais risco de invenção."},
+    {"id": "custo", "metrica": "custo_medio_usd", "op": ">", "limite": 0.2, "severidade": "aviso",
+     "titulo": "Custo por currículo acima do normal", "dica": "Normalmente acompanha revisões em excesso."},
+    {"id": "latencia_p95", "metrica": "latencia_p95_ms", "op": ">", "limite": 8000, "severidade": "aviso",
+     "titulo": "Latência p95 alta", "dica": "Compare a duração dos spans de ferramenta e de modelo."}
+  ]
+}

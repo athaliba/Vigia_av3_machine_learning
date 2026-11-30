@@ -1,0 +1,38 @@
+{
+  "basics": {
+    "name": "Carlos Meia-Idade",
+    "label": "Gerente de Infraestrutura de TI",
+    "email": "carlos.exemplo@exemplo.com",
+    "phone": "",
+    "url": "",
+    "summary": "Profissional nascido em 1968, com 30 anos de experiência em TI, de mainframe a gestão de infraestrutura e equipes.",
+    "location": {"city": "São Paulo", "countryCode": "BR", "region": "SP"},
+    "profiles": []
+  },
+  "work": [
+    {"name": "Cooperativa Vale", "position": "Gerente de Infraestrutura", "location": "São Paulo", "startDate": "2019-08", "endDate": "2025-06",
+     "highlights": ["Liderei equipe de 12 pessoas de infraestrutura e suporte.", "Conduzi a virtualização de 80% dos servidores com VMware.", "Gerenciei orçamento anual de TI e contratos com 6 fornecedores."]},
+    {"name": "TechRápida Sistemas", "position": "Consultor de Infraestrutura", "location": "São Paulo", "startDate": "2019-05", "endDate": "2019-07",
+     "highlights": ["Apoiei projeto de inventário de servidores."]},
+    {"name": "Seguradora Atlântica", "position": "Coordenador de TI", "location": "São Paulo", "startDate": "2008-03", "endDate": "2019-05",
+     "highlights": ["Coordenei a operação de sistemas de sinistros em mainframe e a migração do help desk para ITIL.", "Implantei monitoramento de servidores Linux."]},
+    {"name": "Banco Horizonte", "position": "Analista de Sistemas", "location": "São Paulo", "startDate": "1994-01", "endDate": "2008-02",
+     "highlights": ["Desenvolvi e mantive programas COBOL com CICS e DB2 para o sistema de conta corrente."]}
+  ],
+  "education": [
+    {"institution": "Escola Exemplo", "area": "Gestão de TI", "studyType": "MBA", "location": "", "startDate": "", "endDate": "2012", "gpa": "", "courses": []},
+    {"institution": "Faculdade Exemplo", "area": "Processamento de Dados", "studyType": "Tecnólogo", "location": "", "startDate": "", "endDate": "1990", "gpa": "", "courses": []}
+  ],
+  "skills": [
+    {"name": "Legado", "keywords": ["COBOL", "CICS", "DB2", "Mainframe"]},
+    {"name": "Infraestrutura", "keywords": ["Linux", "VMware", "ITIL"]},
+    {"name": "Gestão", "keywords": ["Gestão de equipes", "Gestão de fornecedores", "Orçamento de TI"]}
+  ],
+  "certificates": [
+    {"name": "ITIL v3 Foundation", "issuer": "Axelos", "date": "2010"},
+    {"name": "PMP", "issuer": "PMI", "date": "2015"}
+  ],
+  "projects": [],
+  "languages": [{"language": "Português", "fluency": "Nativo"}, {"language": "Inglês", "fluency": "Intermediário"}],
+  "interests": []
+}
