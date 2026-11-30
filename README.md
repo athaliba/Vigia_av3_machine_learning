@@ -312,15 +312,7 @@ runs/ reports/      rodadas e painel gerados
 
 ---
 
-## 10. Equipe e contribuições
-
-| Integrante | Contribuição |
-|---|---|
-| Bianca Andrade Galvão | _preencher_ |
-| Pedro Lima Almeida Santos | _preencher_ |
-| Rafael Athaliba Bomfim Fraga | _preencher_ |
-
-### Autoria, código de terceiros e uso de IA
+### 10. Autoria, código de terceiros e uso de IA
 
 - **Agente avaliado:** [Agente da Meia-Idade](https://github.com/R238Company/meu-emprego-novo), de R238Company, licença MIT. Ficou intacto, exceto pelo provedor `simulated` em `src/llm_factory.py` (seção 1).
 - **Escrito pela equipe:** tudo em `vigia/`, `evals/`, `monitoring/`, `tests/test_vigia.py` e `.github/workflows/`, além da persona Carlos. A Dev Procurando e a Ana Souza vêm do repositório original.
